@@ -1,0 +1,60 @@
+﻿@page
+@model TrainWise.Pages.SignupModel
+@{
+    ViewData["Title"] = "Signup";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
+</head>
+<body>
+
+    <div class="text-center">
+        <h1 class="display-4">Welcome to TrainWise</h1>
+    </div>
+
+    <div class="wrapper">
+        <form method="post">
+            <h1>Sign up for TrainWise</h1>
+
+            <div class="input-box">
+                <input type="text" placeholder="Username" name="Username" value="@Model.Username" required />
+            </div>
+
+            <div class="input-box">
+                <input type="email" placeholder="Email" name="Email" value="@Model.Email" required />
+            </div>
+
+            <div class="input-box">
+                <input type="password" placeholder="Password" name="Password" required />
+            </div>
+
+            <div class="input-box">
+                <input type="password" placeholder="Re-enter your Password" name="ConfirmPassword" required />
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+            {
+                <div class="alert alert-danger">
+                    @Model.ErrorMessage
+                </div>
+            }
+
+            <div class="input-box">
+                <button type="submit">Sign up</button>
+            </div>
+
+            <div class="register-link">
+                <p>
+                    Already have an account? <a href="/Login">Log in</a>
+                </p>
+            </div>
+        </form>
+    </div>
+
+</body>
+</html>

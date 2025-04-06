@@ -1,0 +1,26 @@
+﻿@page
+@model TrainWise.Pages.HomeModel
+@{
+    ViewData["Title"] = "Home Page";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    <link rel="stylesheet" href="~/css/homepage.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="container text-center mt-5">
+        <h1 class="display-5">Home Page</h1>
+
+        <div class="d-flex flex-column align-items-center mt-4">
+            <button class="btn btn-primary mb-3">View Existing Schedules</button>
+            <button class="btn btn-primary mb-3">View Exercises</button>
+            <button class="btn btn-primary mb-3">Create Schedule</button>
+            <button class="btn btn-primary mb-3">Create Exercise</button>
+        </div>
+    </div>
+</body>
+</html>
