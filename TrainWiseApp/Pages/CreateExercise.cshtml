@@ -1,0 +1,51 @@
+﻿@page
+@model TrainWise.Pages.CreateExerciseModel
+@{
+    ViewData["Title"] = "Create New Exercise";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create New Exercise</title>
+    <!-- Basic styling for better readability -->
+    <link rel="stylesheet" href="~/css/createexercise.css" asp-append-version="true" />
+</head>
+<body>
+
+    <h1>Create New Exercise</h1>
+
+    <!--
+      In a real Razor Page, you would typically have:
+      <form method="post">
+      ... form elements using Tag Helpers like asp-for ...
+      </form>
+    -->
+
+    <form>
+        <!-- Exercise Name Input -->
+        <div class="form-group">
+            <label for="exerciseName">Exercise Name:</label>
+            <input type="text" id="exerciseName" name="ExerciseName" placeholder="e.g., Bench Press, Squat">
+        </div>
+
+        <!-- Exercise Description Input -->
+        <div class="form-group">
+            <label for="exerciseDescription">Description:</label>
+            <textarea id="exerciseDescription" name="ExerciseDescription" placeholder="Describe the exercise, how to perform it, tips, etc."></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="muscleGroups">Muscle Groups:</label>
+            <input type="text" id="muscleGroups" name="MuscleGroups" placeholder="e.g., Chest, Triceps, Shoulders (comma-separated)">
+        </div>
+
+        <div class="button-container">
+            <button type="button">Save Exercise</button>
+        </div>
+    </form>
+
+</body>
+</html>

@@ -1,0 +1,21 @@
+﻿@page
+@model TrainWise.Pages.ViewScheduleModel
+@{
+    ViewData["Title"] = "Create Training";
+}
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/handsontable@13.0.0/dist/handsontable.full.min.css" />
+<link rel="stylesheet" href="~/css/viewschedule.css" asp-append-version="true" />
+
+<div class="container">
+    <h2>Create Training Schedule</h2>
+    <div id="scheduleTable"></div>
+    <button id="saveBtn">Save Training</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/handsontable@13.0.0/dist/handsontable.full.min.js"></script>
+<script src="~/js/viewschedule"></script>
+<script>
+    // Pass server data to JS
+    const exercisesFromServer = @Html.Raw(Json.Serialize(Model.Exercises));
+</script>

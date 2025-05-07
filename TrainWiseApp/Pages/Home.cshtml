@@ -16,10 +16,18 @@
         <h1 class="display-5">Home Page</h1>
 
         <div class="d-flex flex-column align-items-center mt-4">
-            <button class="btn btn-primary mb-3">View Existing Schedules</button>
-            <button class="btn btn-primary mb-3">View Exercises</button>
-            <button class="btn btn-primary mb-3">Create Schedule</button>
-            <button class="btn btn-primary mb-3">Create Exercise</button>
+            <button class="btn btn-primary mb-3" onclick="window.location.href='/ViewSchedule'">
+                View Existing Schedules
+            </button>
+            <button class="btn btn-primary mb-3" onclick="window.location.href='/ExerciseCatalog'">
+                View Exercises
+            </button>
+            <button class="btn btn-primary mb-3" onclick="window.location.href='/CreateSchedule'">
+                Create Schedule
+                </button>
+            <button class="btn btn-primary mb-3" onclick="window.location.href='/CreateExercise'">
+                Create Exercise
+            </button>
         </div>
     </div>
 </body>

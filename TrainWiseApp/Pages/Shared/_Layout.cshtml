@@ -7,6 +7,9 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/TrainWise.styles.css" asp-append-version="true" />
+
+    @await RenderSectionAsync("Head", required: false) @* <<< Line added here *@
+
 </head>
 <body>
     <header>
@@ -19,12 +22,37 @@
                 </button>
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Login">Log in</a>
+
+                        <!-- Removed standalone Home button -->
+                        <!-- Dropdown Menu containing all links -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle text-dark" href="#" id="navbarDropdownMenuLink" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                Menu <!-- You can change this text -->
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
+                                <!-- Home Button inside dropdown -->
+                                <li>
+                                    <a class="dropdown-item" asp-area="" asp-page="/Home">Home</a>
+                                </li>
+                                <!-- Other links inside dropdown -->
+                                <li>
+                                    <a class="dropdown-item" asp-area="" asp-page="/Login">Log in</a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" asp-area="" asp-page="/Privacy">Privacy</a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item" asp-area="" asp-page="/ExerciseCatalog">Exercise Catalog</a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item" asp-area="" asp-page="/CreateExercise">Create Exercise</a>
+                                </li>
+                                <!-- Add other original links here if needed, changing class to dropdown-item -->
+                            </ul>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Privacy">Privacy</a>
-                        </li>
+
                     </ul>
                 </div>
             </div>
@@ -38,11 +66,12 @@
 
     <footer class="border-top footer text-muted">
         <div class="container">
-            &copy; 2025 - TrainWise - <a asp-area="" asp-page="/Privacy">Privacy</a>
+            © 2025 - TrainWise - <a asp-area="" asp-page="/Privacy">Privacy</a>
         </div>
     </footer>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <!-- Ensure bootstrap.bundle.min.js is used as it includes Popper -->
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
 

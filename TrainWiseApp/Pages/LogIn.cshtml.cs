@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.Data.SqlClient; // Use this for ADO.NET database interaction
+using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Logging;
 using System.Threading.Tasks;
 using TrainWise.Helpers;
@@ -10,10 +10,12 @@ namespace TrainWise.Pages
     public class LoginModel : PageModel
     {
         private readonly ILogger<LoginModel> _logger;
+        private readonly SqlConnection _dbConnection;
 
-        public LoginModel(ILogger<LoginModel> logger)
+        public LoginModel(ILogger<LoginModel> logger, SqlConnection dbConnection)
         {
             _logger = logger;
+            _dbConnection = dbConnection;
         }
 
         [BindProperty]
@@ -37,14 +39,16 @@ namespace TrainWise.Pages
 
             string storedPasswordHash = null;
 
-            using (SqlConnection conn = new SqlConnection())
+            try
             {
-                await conn.OpenAsync();
+                if (_dbConnection.State != System.Data.ConnectionState.Open)
+                {
+                    await _dbConnection.OpenAsync();
+                }
 
-                // Query the database to get the user's stored password hash
                 string query = "SELECT password_hash FROM Users WHERE username = @Username";
 
-                using (SqlCommand cmd = new SqlCommand(query, conn))
+                using (SqlCommand cmd = new SqlCommand(query, _dbConnection))
                 {
                     cmd.Parameters.AddWithValue("@Username", Username);
 
@@ -52,19 +56,32 @@ namespace TrainWise.Pages
                     {
                         if (await reader.ReadAsync())
                         {
-                            storedPasswordHash = reader.GetString(0); // Get the password hash
+                            storedPasswordHash = reader.GetString(0);
                         }
                     }
                 }
-            }
 
-            if (string.IsNullOrEmpty(storedPasswordHash) || !PasswordHelper.VerifyPassword(Password, storedPasswordHash))
+                if (string.IsNullOrEmpty(storedPasswordHash) || !PasswordHelper.VerifyPassword(Password, storedPasswordHash))
+                {
+                    ErrorMessage = "Invalid username or password.";
+                    return Page();
+                }
+
+                return RedirectToPage("/Home");
+            }
+            catch (SqlException ex)
             {
-                ErrorMessage = "Invalid username or password.";
+                _logger.LogError(ex, "Database error during login for user {Username}", Username);
+                ErrorMessage = "An error occurred during login. Please try again later.";
                 return Page();
             }
-
-            return RedirectToPage("/Home");
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Unexpected error during login for user {Username}", Username);
+                ErrorMessage = "An unexpected error occurred. Please try again later.";
+                return Page();
+            }
+            // No finally block to close the connection - DI container handles it for Scoped services.
         }
     }
 }

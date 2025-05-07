@@ -1,0 +1,45 @@
+﻿
+.form-group {
+    margin-bottom: 15px;
+}
+
+label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+
+input[type="text"],
+textarea {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box; /* Prevents padding from adding to width */
+}
+
+textarea {
+    min-height: 100px;
+    resize: vertical; /* Allow vertical resizing */
+}
+
+/* Style for the div containing the button */
+.button-container {
+    text-align: center; /* This centers inline/inline-block children */
+    margin-top: 20px; /* Optional: Add some space above the button */
+}
+
+button {
+    padding: 10px 20px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    /* Buttons are often inline-block by default, which works with text-align */
+    /* display: inline-block; /* Usually not needed, but explicit if required */
+}
+
+    button:hover {
+        background-color: #0056b3;
+    }
