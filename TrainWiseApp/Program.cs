@@ -9,13 +9,14 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services BEFORE Build
 builder.Services.AddRazorPages();
 
-builder.Services.AddScoped(_ =>
+builder.Services.AddScoped<SqlConnection>(provider =>
 {
-    string connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+    var configuration = provider.GetRequiredService<IConfiguration>();
+    var connectionString = configuration.GetConnectionString("DefaultConnection");
+
     if (string.IsNullOrEmpty(connectionString))
-    {
         throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
-    }
+
     return new SqlConnection(connectionString);
 });
 

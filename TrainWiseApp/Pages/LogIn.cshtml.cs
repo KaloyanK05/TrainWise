@@ -6,6 +6,7 @@ using Microsoft.Extensions.Logging;
 using System.Security.Claims;
 using System.Threading.Tasks;
 using TrainWise.Helpers;
+using TrainWise.Models;
 
 namespace TrainWise.Pages
 {
@@ -32,7 +33,6 @@ namespace TrainWise.Pages
         {
             if (User.Identity != null && User.Identity.IsAuthenticated)
             {
-                // User already logged in, redirect to Home
                 return RedirectToPage("/Home");
             }
 
@@ -47,6 +47,7 @@ namespace TrainWise.Pages
             }
 
             string storedPasswordHash = null;
+            long userId = 0;
 
             try
             {
@@ -55,7 +56,7 @@ namespace TrainWise.Pages
                     await _dbConnection.OpenAsync();
                 }
 
-                string query = "SELECT password_hash FROM Users WHERE username = @Username";
+                string query = "SELECT id, password_hash FROM Users WHERE username = @Username";
 
                 using (SqlCommand cmd = new SqlCommand(query, _dbConnection))
                 {
@@ -65,7 +66,8 @@ namespace TrainWise.Pages
                     {
                         if (await reader.ReadAsync())
                         {
-                            storedPasswordHash = reader.GetString(0);
+                            userId = reader.GetInt64(0); 
+                            storedPasswordHash = reader.GetString(1); 
                         }
                     }
                 }
@@ -76,12 +78,11 @@ namespace TrainWise.Pages
                     return Page();
                 }
 
-                // **Sign in the user**
                 var claims = new List<Claim>
-        {
-            new Claim(ClaimTypes.Name, Username),
-            // You can add roles or other claims here if you want
-        };
+                    {
+                        new Claim(ClaimTypes.Name, Username),
+                        new Claim("UserId", userId.ToString())  // Make sure userId is the correct value
+                    };
 
                 var claimsIdentity = new ClaimsIdentity(claims, "MyCookieAuth");
 

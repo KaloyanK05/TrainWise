@@ -5,6 +5,8 @@ using System.Threading.Tasks;
 using TrainWise.Helpers;
 using TrainWise.Models;
 using Microsoft.Data.SqlClient;
+using Microsoft.AspNetCore.Authentication;
+using System.Security.Claims;
 
 namespace TrainWise.Pages
 {
@@ -43,11 +45,11 @@ namespace TrainWise.Pages
                 return Page();
             }
 
-            // Check if the user already exists
-            using (SqlConnection conn = new SqlConnection())
+            using (SqlConnection conn = new SqlConnection(/* your connection string here */))
             {
                 await conn.OpenAsync();
 
+                // Check if the user already exists
                 string checkQuery = "SELECT COUNT(*) FROM Users WHERE username = @Username OR email = @Email";
                 using (SqlCommand checkCmd = new SqlCommand(checkQuery, conn))
                 {
@@ -62,21 +64,39 @@ namespace TrainWise.Pages
                     }
                 }
 
-                // Hash the password
+                // Hash password
                 string hashedPassword = PasswordHelper.HashPassword(Password);
 
-                // Insert new user
-                string insertQuery = "INSERT INTO Users (username, email, password_hash, created_at) VALUES (@Username, @Email, @Password, GETDATE())";
+                // Insert user and return the ID
+                string insertQuery = @"
+            INSERT INTO Users (username, email, password_hash, created_at)
+            OUTPUT INSERTED.id
+            VALUES (@Username, @Email, @Password, GETDATE())";
+
+                long userId;
                 using (SqlCommand insertCmd = new SqlCommand(insertQuery, conn))
                 {
                     insertCmd.Parameters.AddWithValue("@Username", Username);
                     insertCmd.Parameters.AddWithValue("@Email", Email);
                     insertCmd.Parameters.AddWithValue("@Password", hashedPassword);
 
-                    await insertCmd.ExecuteNonQueryAsync();
+                    userId = (long)await insertCmd.ExecuteScalarAsync(); // This retrieves the inserted ID
                 }
+
+                // Set the cookie using Claims
+                var claims = new List<Claim>
+        {
+            new Claim(ClaimTypes.Name, Username),
+            new Claim("UserId", userId.ToString())
+        };
+
+                var identity = new ClaimsIdentity(claims, "MyCookieAuth");
+                var principal = new ClaimsPrincipal(identity);
+
+                await HttpContext.SignInAsync("MyCookieAuth", principal);
             }
 
+            // Redirect after signup & login
             return RedirectToPage("/Home");
         }
     }

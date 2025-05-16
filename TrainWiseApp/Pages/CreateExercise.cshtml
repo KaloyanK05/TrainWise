@@ -17,33 +17,35 @@
 
     <h1>Create New Exercise</h1>
 
-    <!--
-      In a real Razor Page, you would typically have:
-      <form method="post">
-      ... form elements using Tag Helpers like asp-for ...
-      </form>
-    -->
-
-    <form>
+    <form method="post">
         <!-- Exercise Name Input -->
         <div class="form-group">
-            <label for="exerciseName">Exercise Name:</label>
-            <input type="text" id="exerciseName" name="ExerciseName" placeholder="e.g., Bench Press, Squat">
-        </div>
-
-        <!-- Exercise Description Input -->
-        <div class="form-group">
-            <label for="exerciseDescription">Description:</label>
-            <textarea id="exerciseDescription" name="ExerciseDescription" placeholder="Describe the exercise, how to perform it, tips, etc."></textarea>
+            <label asp-for="ExerciseName"></label>
+            <input asp-for="ExerciseName" class="form-control" />
         </div>
 
         <div class="form-group">
-            <label for="muscleGroups">Muscle Groups:</label>
-            <input type="text" id="muscleGroups" name="MuscleGroups" placeholder="e.g., Chest, Triceps, Shoulders (comma-separated)">
+            <label asp-for="ExerciseDescription"></label>
+            <textarea asp-for="ExerciseDescription" class="form-control"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label>Muscle Groups:</label>
+            <div class="muscle-checkbox-group">
+                @foreach (var muscle in Model.AllMuscles)
+                {
+                    <div class="muscle-checkbox-item">
+                        <input type="checkbox" name="SelectedMuscleIds" value="@muscle.Id" />
+                        <label>@muscle.Name</label>
+                    </div>
+                }
+            </div>
+        </div>
+
         </div>
 
         <div class="button-container">
-            <button type="button">Save Exercise</button>
+            <button type="submit">Save Exercise</button>
         </div>
     </form>
 

@@ -43,3 +43,33 @@ button {
     button:hover {
         background-color: #0056b3;
     }
+
+.muscle-checkbox-group {
+    border: 1px solid #ccc;
+    padding: 10px;
+    border-radius: 8px;
+    width: fit-content;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr); /* 5 items per row */
+    gap: 10px;
+    background-color: #f9f9f9;
+}
+
+.muscle-checkbox-item {
+    display: flex;
+    align-items: center;
+}
+
+    .muscle-checkbox-item input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+        accent-color: #007bff; /* Optional */
+    }
+
+.muscle-checkbox-group label {
+    margin-left: 5px;
+    font-size: 16px;
+}
+
+
+
