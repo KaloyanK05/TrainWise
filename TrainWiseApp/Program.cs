@@ -1,13 +1,12 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Add services BEFORE Build
 builder.Services.AddRazorPages();
 
 builder.Services.AddScoped(_ =>
@@ -20,7 +19,17 @@ builder.Services.AddScoped(_ =>
     return new SqlConnection(connectionString);
 });
 
+// Add Authentication BEFORE Build
+builder.Services.AddAuthentication("MyCookieAuth")
+    .AddCookie("MyCookieAuth", options =>
+    {
+        options.LoginPath = "/Login";
+        options.Cookie.Name = "TrainWiseAuthCookie";
+    });
+
 var app = builder.Build();
+
+// Configure middleware AFTER Build
 
 if (app.Environment.IsDevelopment())
 {
@@ -34,7 +43,12 @@ else
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
+
 app.UseRouting();
+
+// Authentication & Authorization go AFTER UseRouting and BEFORE UseEndpoints
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.UseEndpoints(endpoints =>
 {

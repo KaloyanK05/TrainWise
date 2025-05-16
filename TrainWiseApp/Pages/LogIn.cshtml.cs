@@ -1,7 +1,9 @@
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Logging;
+using System.Security.Claims;
 using System.Threading.Tasks;
 using TrainWise.Helpers;
 
@@ -26,8 +28,15 @@ namespace TrainWise.Pages
 
         public string ErrorMessage { get; set; }
 
-        public void OnGet()
+        public IActionResult OnGet()
         {
+            if (User.Identity != null && User.Identity.IsAuthenticated)
+            {
+                // User already logged in, redirect to Home
+                return RedirectToPage("/Home");
+            }
+
+            return Page();
         }
 
         public async Task<IActionResult> OnPostAsync()
@@ -67,6 +76,17 @@ namespace TrainWise.Pages
                     return Page();
                 }
 
+                // **Sign in the user**
+                var claims = new List<Claim>
+        {
+            new Claim(ClaimTypes.Name, Username),
+            // You can add roles or other claims here if you want
+        };
+
+                var claimsIdentity = new ClaimsIdentity(claims, "MyCookieAuth");
+
+                await HttpContext.SignInAsync("MyCookieAuth", new ClaimsPrincipal(claimsIdentity));
+
                 return RedirectToPage("/Home");
             }
             catch (SqlException ex)
@@ -81,7 +101,6 @@ namespace TrainWise.Pages
                 ErrorMessage = "An unexpected error occurred. Please try again later.";
                 return Page();
             }
-            // No finally block to close the connection - DI container handles it for Scoped services.
         }
     }
 }
