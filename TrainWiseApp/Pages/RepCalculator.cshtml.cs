@@ -2,9 +2,11 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using TrainWise.Helpers;
 using Helpers;
+using Microsoft.AspNetCore.Authorization;
 
 namespace TrainWise.Pages
 {
+    [Authorize]
     public class RepCalculatorModel : PageModel
     {
         [BindProperty]

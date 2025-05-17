@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using System.Collections.Generic;
@@ -5,6 +6,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace TrainWise.Pages
 {
+    [Authorize]
     public class CreateScheduleModel : PageModel
     {
         [BindProperty]

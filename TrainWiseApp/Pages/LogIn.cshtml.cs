@@ -7,18 +7,19 @@ using System.Security.Claims;
 using System.Threading.Tasks;
 using TrainWise.Helpers;
 using TrainWise.Models;
+using MSSQL;
 
 namespace TrainWise.Pages
 {
     public class LoginModel : PageModel
     {
+        private readonly UserRepository _userRepository;
         private readonly ILogger<LoginModel> _logger;
-        private readonly SqlConnection _dbConnection;
 
-        public LoginModel(ILogger<LoginModel> logger, SqlConnection dbConnection)
+        public LoginModel(UserRepository userRepository, ILogger<LoginModel> logger)
         {
+            _userRepository = userRepository;
             _logger = logger;
-            _dbConnection = dbConnection;
         }
 
         [BindProperty]
@@ -46,43 +47,21 @@ namespace TrainWise.Pages
                 return Page();
             }
 
-            string storedPasswordHash = null;
-            long userId = 0;
-
             try
             {
-                if (_dbConnection.State != System.Data.ConnectionState.Open)
-                {
-                    await _dbConnection.OpenAsync();
-                }
+                var (userId, passwordValid) = await _userRepository.ValidateUserAsync(Username, Password);
 
-                string query = "SELECT id, password_hash FROM Users WHERE username = @Username";
-
-                using (SqlCommand cmd = new SqlCommand(query, _dbConnection))
-                {
-                    cmd.Parameters.AddWithValue("@Username", Username);
-
-                    using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
-                    {
-                        if (await reader.ReadAsync())
-                        {
-                            userId = reader.GetInt64(0); 
-                            storedPasswordHash = reader.GetString(1); 
-                        }
-                    }
-                }
-
-                if (string.IsNullOrEmpty(storedPasswordHash) || !PasswordHelper.VerifyPassword(Password, storedPasswordHash))
+                if (!passwordValid || userId == 0)
                 {
                     ErrorMessage = "Invalid username or password.";
                     return Page();
                 }
 
                 var claims = new List<Claim>
-                    {
-                        new Claim(ClaimTypes.Name, Username),
-                        new Claim("UserId", userId.ToString())  // Make sure userId is the correct value
-                    };
+            {
+                new Claim(ClaimTypes.Name, Username),
+                new Claim("UserId", userId.ToString())
+            };
 
                 var claimsIdentity = new ClaimsIdentity(claims, "MyCookieAuth");
 
