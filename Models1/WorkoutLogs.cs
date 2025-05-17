@@ -11,7 +11,7 @@ namespace Models
         public long Id { get; set; } 
         public long Schedule_Exercise_Id { get; set; }
         public DateTime Date { get; set; }
-        public int Set_Number { get; set; }
+        public int Set { get; set; }
         public int Reps { get; set; }
         public double Weights { get; set; }
     }

@@ -4,8 +4,8 @@
     {
         public long Id { get; set; }
 
-        public long ExerciseId { get; set; }
+        public long Exercise_Id { get; set; }
 
-        public long MuscleId { get; set; }
+        public long Muscle_Id { get; set; }
     }
 }

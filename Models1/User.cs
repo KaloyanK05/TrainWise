@@ -2,12 +2,12 @@
 {
     public class User
     {
-        public long id { get; set; }           
-        public string username { get; set; }  
-        public string email { get; set; }     
-        public string password_hash { get; set; }  
+        public long Id { get; set; }           
+        public string Username { get; set; }  
+        public string Email { get; set; }     
+        public string Password_Hash { get; set; }  
 
-        public DateTime created_at { get; set; }  
+        public DateTime Created_At { get; set; }  
 
         public User()
         { }

@@ -91,10 +91,10 @@ namespace TrainWise.Pages.Shared
                                 exerciseEntry = new Exercise
                                 {
                                     Id = currentExerciseId,
-                                    UserId = reader.IsDBNull(userIdOrdinal) ? (long?)null : reader.GetInt64(userIdOrdinal),
+                                    User_Id = reader.IsDBNull(userIdOrdinal) ? (long?)null : reader.GetInt64(userIdOrdinal),
                                     Name = reader.GetString(exNameOrdinal),
                                     Description = reader.GetString(exDescOrdinal),
-                                    IsPrecoded = reader.GetBoolean(isPrecodedOrdinal),
+                                    Is_Precoded = reader.GetBoolean(isPrecodedOrdinal),
                                     Muscles = new List<Muscle>()
                                 };
                                 exercisesDictionary.Add(currentExerciseId, exerciseEntry);
