@@ -17,11 +17,15 @@ namespace TrainWise.Pages.Shared
         private readonly ExerciseRepository _exerciseRepo;
         private readonly ILogger<ExerciseCatalogModel> _logger;
 
-        [BindProperty(SupportsGet = true)] 
-        public string SearchTerm { get; set; }
-
         public List<Exercise> Exercises { get; private set; } = new List<Exercise>();
         public string ErrorMessage { get; private set; }
+
+        [BindProperty(SupportsGet = true)]
+        public long? MuscleId { get; set; }
+
+        [BindProperty(SupportsGet = true)]
+        public string SearchTerm { get; set; }
+        public List<Muscle> Muscles { get; set; }
 
         public ExerciseCatalogModel(ExerciseRepository exerciseRepository, ILogger<ExerciseCatalogModel> logger)
         {
@@ -33,7 +37,16 @@ namespace TrainWise.Pages.Shared
         {
             try
             {
-                Exercises = await _exerciseRepo.GetExercisesWithMusclesAsync(SearchTerm);
+                Muscles = await _exerciseRepo.GetAllMusclesAsync();
+
+                if (MuscleId.HasValue)
+                {
+                    Exercises = await _exerciseRepo.GetExercisesByMuscleIdAsync(MuscleId.Value, SearchTerm);
+                }
+                else
+                {
+                    Exercises = await _exerciseRepo.GetExercisesWithMusclesAsync(SearchTerm);
+                }
             }
             catch (Exception ex)
             {
@@ -41,5 +54,6 @@ namespace TrainWise.Pages.Shared
                 ErrorMessage = "An error occurred while loading exercises.";
             }
         }
+
     }
 }

@@ -7,11 +7,12 @@ using MSSQL;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services BEFORE Build
 builder.Services.AddRazorPages();
 
 builder.Services.AddScoped<UserRepository>();
 builder.Services.AddScoped<ExerciseRepository>();
+builder.Services.AddTransient<ScheduleRepository>();
+
 
 builder.Services.AddScoped<SqlConnection>(provider =>
 {
@@ -22,6 +23,15 @@ builder.Services.AddScoped<SqlConnection>(provider =>
         throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 
     return new SqlConnection(connectionString);
+});
+
+// Add session services
+builder.Services.AddDistributedMemoryCache(); // In-memory cache for session storage
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(30); // Session timeout
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
 });
 
 // Add Authentication BEFORE Build
@@ -51,7 +61,9 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
-// Authentication & Authorization go AFTER UseRouting and BEFORE UseEndpoints
+// Add Session Middleware BEFORE Authentication and Authorization
+app.UseSession();
+
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -62,3 +74,4 @@ app.UseEndpoints(endpoints =>
 });
 
 app.Run();
+

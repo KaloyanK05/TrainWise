@@ -10,121 +10,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - TrainWise</title>
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <style>
-        /* Styles from previous example... */
-        .exercise-list {
-            list-style: none;
-            padding: 0;
-            margin-top: 20px;
-        }
-
-        .exercise-item {
-            border: 1px solid #ccc;
-            background-color: #f9f9f9;
-            border-radius: 8px;
-            padding: 15px 20px;
-            margin-bottom: 15px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
-
-            .exercise-item h3 {
-                margin-top: 0;
-                margin-bottom: 8px;
-                color: #0d6efd;
-            }
-
-            .exercise-item .description {
-                margin-bottom: 12px;
-                color: #555;
-                font-size: 0.95em;
-            }
-
-            .exercise-item .muscles-section {
-                margin-top: 10px;
-                padding-top: 10px;
-                border-top: 1px dashed #ddd;
-            }
-
-            .exercise-item .muscles-title {
-                font-weight: bold;
-                font-size: 0.9em;
-                color: #333;
-                margin-bottom: 5px;
-            }
-
-            .exercise-item .muscles-list {
-                list-style: disc;
-                margin-left: 20px;
-                padding-left: 5px;
-                color: #444;
-                font-size: 0.9em;
-            }
-
-                .exercise-item .muscles-list li {
-                    margin-bottom: 3px;
-                }
-
-            .exercise-item .no-muscles {
-                font-style: italic;
-                color: #777;
-                font-size: 0.9em;
-            }
-
-        .no-exercises {
-            color: #6c757d;
-            font-style: italic;
-            margin-top: 20px;
-        }
-
-        .error-message {
-            color: #dc3545;
-            font-weight: bold;
-            margin-bottom: 15px;
-            padding: 10px;
-            border: 1px solid #f5c2c7;
-            background-color: #f8d7da;
-            border-radius: 5px;
-        }
-
-        .catalog-container {
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 0 15px;
-        }
-
-        /* --- NEW: Styles for search form --- */
-        .search-form {
-            margin-bottom: 20px;
-            padding: 15px;
-            background-color: #e9ecef; /* Light grey background */
-            border-radius: 5px;
-            display: flex; /* Use flexbox for alignment */
-            gap: 10px; /* Space between input and button */
-        }
-
-            .search-form input[type="text"] {
-                flex-grow: 1; /* Allow input to take available space */
-                padding: 8px 12px;
-                border: 1px solid #ced4da;
-                border-radius: 4px;
-            }
-
-            .search-form button {
-                padding: 8px 15px;
-                cursor: pointer;
-                /* Add button styles (e.g., btn btn-secondary from Bootstrap) */
-                background-color: #6c757d;
-                color: white;
-                border: none;
-                border-radius: 4px;
-            }
-
-                .search-form button:hover {
-                    background-color: #5a6268;
-                }
-        /* --- End New --- */
-    </style>
+    <link rel="stylesheet" href="~/css/exercisecatalog.css" asp-append-version="true" />
 </head>
 <body>
 
@@ -142,6 +28,21 @@
             <div>
                 <button type="submit">Search</button>
             </div>
+            <form method="get" asp-page="./ExerciseCatalog">
+                <div class="muscle-filter-container">
+                    @if (Model.Muscles != null && Model.Muscles.Any())
+                    {
+                        <label asp-for="MuscleId">Filter by Muscle</label>
+                        <select asp-for="MuscleId" asp-items="@(new SelectList(Model.Muscles, "Id", "Name"))" onchange="this.form.submit()">
+                            <option value="">-- Select a Muscle --</option>
+                        </select>
+                    }
+                    else
+                    {
+                        <p class="no-muscles">No muscles available.</p>
+                    }
+                </div>
+            </form>
         </form>
         @* --- End New --- *@
 

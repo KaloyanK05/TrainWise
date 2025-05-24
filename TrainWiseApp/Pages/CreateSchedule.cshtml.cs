@@ -1,91 +1,144 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using MSSQL;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using TrainWise.Models;
+using TrainWise.Pages.Shared;
+using TrainWise.Helpers;
+using Models;
 
 namespace TrainWise.Pages
 {
     [Authorize]
     public class CreateScheduleModel : PageModel
     {
+        private readonly ExerciseRepository _exerciseRepo;
+        private readonly ILogger<CreateScheduleModel> _logger;
+        private readonly ScheduleRepository _scheduleRepo;
+
+        public List<Exercise> ScheduleExercises { get; private set; } = new List<Exercise>();
+        [BindProperty (SupportsGet = true)]
+        public Schedule Schedule { get; set; }
+        public List<ScheduleExercise> SavedExercises { get; set; } = new List<ScheduleExercise>();
+
+        public List<Exercise> Exercises { get; private set; } = new List<Exercise>();
+        public List<Muscle> Muscles { get; set; }
+        public string ErrorMessage { get; private set; }
+
+        [BindProperty(SupportsGet = true)]
+        public long? MuscleId { get; set; }
+
+        [BindProperty(SupportsGet = true)]
+        public string SearchTerm { get; set; }
         [BindProperty]
-        public ScheduleInputModel Input { get; set; } = new ScheduleInputModel();
+        public int Sets { get; set; }
 
-        // Inject services if needed (e.g., for fetching exercises)
-        // private readonly IExerciseService _exerciseService;
-        // public CreateScheduleModel(IExerciseService exerciseService) { _exerciseService = exerciseService; }
-
-        public void OnGet()
+        public CreateScheduleModel(ExerciseRepository exerciseRepository, ILogger<CreateScheduleModel> logger, ScheduleRepository scheduleRepo)
         {
-            // Pre-load anything if necessary
+            _exerciseRepo = exerciseRepository;
+            _logger = logger;
+            _scheduleRepo = scheduleRepo;
         }
 
-        public async Task<IActionResult> OnPostAsync()
+        // Napravi OnPost ili OnGet za da vzimash uprajnenieto sled kato go selectirash
+        public async Task OnGetAsync()
         {
-            // Server-side check to remove items potentially marked for removal by JS if needed
-            // Input.Exercises.RemoveAll(e => e.IsMarkedForRemoval); // If using a flag
-
-            if (!ModelState.IsValid)
+            try
             {
-                // Re-populate necessary data if needed for dropdowns/search
-                // Example: ViewData["Exercises"] = await _exerciseService.GetAllAsync();
-                return Page(); // Return page to show validation errors
+                Muscles = await _exerciseRepo.GetAllMusclesAsync();
+
+                if (MuscleId.HasValue)
+                {
+                    Exercises = await _exerciseRepo.GetExercisesByMuscleIdAsync(MuscleId.Value, SearchTerm);
+                }
+                else
+                {
+                    Exercises = await _exerciseRepo.GetExercisesWithMusclesAsync(SearchTerm);
+                }
+                ScheduleExercises = HttpContext.Session.Get<List<Exercise>>("ScheduleExercises") ?? new List<Exercise>();
+               
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to load exercises.");
+                    ErrorMessage = "An error occurred while loading exercises.";
+            }
+        }
+
+        public async Task<IActionResult> OnPostAddExerciseAsync(long exerciseId)
+        {
+            // Load previous exercises and schedule-exercises from session
+            List<Exercise> exercises = HttpContext.Session.Get<List<Exercise>>("ScheduleExercises") ?? new List<Exercise>();
+            List<ScheduleExercise> scheduleExercises = HttpContext.Session.Get<List<ScheduleExercise>>("SavedScheduleExercises") ?? new List<ScheduleExercise>();
+
+            // Get the exercise from DB
+            Exercise exercise = await _exerciseRepo.GetExerciseByIdAsync(exerciseId);
+
+            if (exercise != null && !exercises.Any(e => e.Id == exerciseId))
+            {
+                exercises.Add(exercise);
+
+                // Add new ScheduleExercise mapping with sets
+                var scheduleExercise = new ScheduleExercise
+                {
+                    Schedule_Id = 1,
+                    Exercise_Id = exercise.Id,
+                    Sets = this.Sets
+                };
+
+                scheduleExercises.Add(scheduleExercise);
+
+                // Save back to session
+                HttpContext.Session.Set("ScheduleExercises", exercises);
+                HttpContext.Session.Set("SavedScheduleExercises", scheduleExercises);
             }
 
-            // --- Process Valid Data ---
-            // The Input.Exercises list should now be populated with ExerciseId and Sets
-            // Save the Schedule (Input.Name, Input.Description)
-            // Save the associated exercises (from Input.Exercises list)
+            // Update current list
+            ScheduleExercises = exercises;
+            SavedExercises = scheduleExercises;
 
-            // Example:
-            System.Diagnostics.Debug.WriteLine($"Creating Schedule: {Input.Name}");
-            foreach (var exercise in Input.Exercises)
+            return Page();
+        }
+
+        public async Task<IActionResult> OnPostCreateScheduleAsync()
+        {
+            try
             {
-                System.Diagnostics.Debug.WriteLine($"- Exercise ID: {exercise.ExerciseId}, Sets: {exercise.Sets}");
-                // Map exercise.ExerciseId and exercise.Sets to your database entities
+                long userId = CookieHelper.GetUserIdFromClaimsPrincipal(User);
+
+                // Assign the user id and current timestamp to the schedule
+                Schedule.User_id = userId;
+                Schedule.created_at = DateTime.UtcNow;
+
+                // Get saved ScheduleExercises from session
+                var savedScheduleExercises = HttpContext.Session.Get<List<ScheduleExercise>>("SavedScheduleExercises") ?? new List<ScheduleExercise>();
+
+                if (!savedScheduleExercises.Any())
+                {
+                    ModelState.AddModelError(string.Empty, "Please add at least one exercise before creating a schedule.");
+                    await OnGetAsync(); // Reload exercises/muscles for page display
+                    return Page();
+                }
+
+                long newScheduleId = await _scheduleRepo.CreateScheduleWithExercisesAsync(Schedule, savedScheduleExercises);
+
+                // Optionally clear session now that schedule is created
+                HttpContext.Session.Remove("ScheduleExercises");
+                HttpContext.Session.Remove("SavedScheduleExercises");
+
+                return Page();
             }
-
-            // Save to database...
-
-            TempData["SuccessMessage"] = "Schedule created successfully!";
-            return RedirectToPage("./Index"); // Or appropriate success page
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error creating schedule.");
+                ErrorMessage = "An error occurred while creating the schedule.";
+                await OnGetAsync(); 
+                return Page();
+            }
         }
     }
 
-    // Input model for the main schedule details
-    public class ScheduleInputModel
-    {
-        [Required]
-        [StringLength(100)]
-        public string Name { get; set; } = string.Empty;
-
-        [StringLength(1000)]
-        public string Description { get; set; } = string.Empty;
-
-        // List to hold the exercises added to the schedule
-        // Add [ValidateNever] if you handle validation entirely client-side or within OnPost
-        [Required(ErrorMessage = "Please add at least one exercise to the schedule.")]
-        [MinLength(1, ErrorMessage = "Please add at least one exercise to the schedule.")]
-        public List<ScheduleExerciseInput> Exercises { get; set; } = new List<ScheduleExerciseInput>();
-    }
-
-    // Input model for each exercise within the schedule list
-    public class ScheduleExerciseInput
-    {
-        // Required hidden field to correlate form elements to this item
-        // This ID could be the actual Exercise DB ID or just a temporary unique identifier
-        [Required]
-        public int ExerciseId { get; set; } // Or string if using names/GUIDs initially
-
-        // You might want ExerciseName to display it if validation fails and page reloads
-        public string ExerciseName { get; set; } // This would need to be populated OnGet/OnPost for redisplay
-
-        [Required]
-        [Range(1, 100, ErrorMessage = "Sets must be between 1 and 100.")]
-        public int Sets { get; set; } = 3; // Default value
-
-        // Optional: Add property for reps, weight, etc.
-        // public string Reps { get; set; }
-    }
 }

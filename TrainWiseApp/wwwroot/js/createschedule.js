@@ -119,11 +119,31 @@
             return '';
         }
         return unsafe
-            .replace(/&/g, "&")
-            .replace(/</g, "<")
-            .replace(/>/g, ">")
-            .replace(/"/g, """)
-                .replace(/'/g, "'");
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
     }
 
-}); // End of DOMContentLoaded listener
+    document.addEventListener('DOMContentLoaded', function () {
+    ...
+
+    // --- Muscle Dropdown Change Listener ---
+    const muscleFilter = document.getElementById("muscleFilter");
+    if (muscleFilter) {
+        muscleFilter.addEventListener("change", function () {
+            const muscleId = this.value;
+            const searchInput = document.getElementById("exerciseNameInput");
+            const searchTerm = searchInput ? searchInput.value : "";
+
+            const url = new URL(window.location.href);
+            url.searchParams.set("MuscleId", muscleId);
+            if (searchTerm) {
+                url.searchParams.set("SearchTerm", searchTerm);
+            }
+            window.location.href = url.toString();
+        });
+    }
+
+}); 

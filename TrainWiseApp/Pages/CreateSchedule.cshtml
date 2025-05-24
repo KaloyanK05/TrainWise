@@ -1,62 +1,57 @@
 ﻿@page
-@model CreateScheduleModel 
+@model CreateScheduleModel
+
 @{
     ViewData["Title"] = "Create Schedule";
     // Layout = null; // Uncomment this if you are NOT using a _Layout.cshtml
 }
 
 @section Head {
-    @* Reference the external CSS file *@
     <link rel="stylesheet" href="~/css/createschedule.css" asp-append-version="true" />
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 }
 
-<!-- Main Content -->
 <div class="main-container">
-    <!-- Create Schedule Section -->
     <section class="create-schedule-area">
         <h1>Creating a Schedule</h1>
 
-        <!-- Form Structure (method="post" is typical but user will handle submission logic) -->
-        <form method="post" id="createScheduleForm">
-
+        <form method="post">
             <div>
-                <label for="muscleFilter">Filter by Muscle:</label>
-                <select id="muscleFilter" name="SelectedMuscleGroup" class="schedule-step">
-                    <option value="" selected disabled>-- Select Muscle Group --</option>
-                    @* User will populate options here (e.g., via JS/AJAX) *@
-                    <option value="ExampleMuscle1">Example Muscle 1</option>
-                </select>
+                <label for="scheduleName">Schedule Name:</label>
+                <input type="text"
+                       id="scheduleName"
+                       name="Schedule.Name"
+                       required
+                       placeholder="Enter schedule name"
+                       class="schedule-step"
+                       value="@Model.Schedule?.Name" />
             </div>
 
             <div>
                 <label for="exerciseSelection">Select Exercise:</label>
-                <select id="exerciseSelection" name="SelectedExerciseId" class="schedule-step">
-                     <option value="" selected disabled>-- Select Exercise --</option>
-                     @* User will populate options here (e.g., via JS/AJAX) *@
-                     <option value="ExampleEx1">Example Exercise 1</option>
+                <select id="exerciseSelection" name="exerciseId" class="schedule-step">
+                    <option value="">-- Select Exercise --</option>
+                    @foreach (var exercise in Model.Exercises)
+                    {
+                        <option value="@exercise.Id">@exercise.Name</option>
+                    }
                 </select>
             </div>
 
-            @* Input for default sets when adding an exercise *@
             <div>
-                 <label for="defaultSetsInput">Default Sets to Add:</label>
-                 <input type="number" id="defaultSetsInput" value="3" min="1" class="schedule-step narrow">
+                <label for="defaultSetsInput">Default Sets to Add:</label>
+                <input type="number" id="defaultSetsInput" name="Sets" value="3" min="1" class="schedule-step narrow" />
             </div>
 
-            @* Button to trigger adding exercise via JS *@
-            <button type="button" id="add-exercise-btn" class="schedule-step narrow">
-                 Add Exercise
+            <button type="submit" formaction="?handler=AddExercise" class="schedule-step narrow">
+                Add Exercise
             </button>
 
-            @* Button to trigger final schedule creation (User handles submission) *@
-            <button type="submit" class="schedule-step narrow">
-                 Create Schedule
+            <button type="submit" formaction="?handler=CreateSchedule" class="schedule-step narrow">
+                Create Schedule
             </button>
 
-             @* Anti-Forgery Token is still recommended for security if POSTing *@
-             @* User can remove if handling submission differently *@
-             @Html.AntiForgeryToken()
-
+            @Html.AntiForgeryToken()
         </form>
 
     </section>
@@ -68,14 +63,35 @@
         </div>
         <!-- Container where JS will add exercise items -->
         <div id="added-exercises-list">
-             @* Items added dynamically by create-schedule.js will appear here *@
+            @if (Model.ScheduleExercises != null && Model.ScheduleExercises.Any())
+            {
+                <ul>
+                    @foreach (var exercise in Model.ScheduleExercises)
+                    {
+                        <li>@exercise.Name</li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <p>No exercises added yet.</p>
+            }
         </div>
     </aside>
 </div>
 
-
 @section Scripts {
-    @* Reference the external JavaScript file *@
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
     <script src="~/js/create-schedule.js" asp-append-version="true"></script>
-    @* Removed _ValidationScriptsPartial *@
+
+    <script>
+        $(document).ready(function () {
+            $('#exerciseSelection').select2({
+                placeholder: "-- Select Exercise --",
+                allowClear: true,
+                width: '100%'
+            });
+        });
+    </script>
 }
