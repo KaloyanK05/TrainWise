@@ -11,6 +11,6 @@ namespace Models
         public long Id { get; set; }
         public long Schedule_Id { get; set; }
         public long Exercise_Id { get; set; }
-        public int sets { get; set; }
+        public int Sets { get; set; }
     }
 }

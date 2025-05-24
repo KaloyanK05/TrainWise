@@ -16,5 +16,18 @@ namespace Models
         public DateTime created_at { get; set; }
 
         public List<Exercise> Exercises { get; set; }
+
+        public Schedule()
+        {
+
+        }
+
+        public Schedule(long userId, string name, DateTime createdat, List<Exercise> exercises)
+        {
+            User_id = userId;
+            Name = name;
+            created_at = createdat;
+            Exercises = exercises;
+        }
     }
 }
