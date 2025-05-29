@@ -1,4 +1,6 @@
 
+using Interfaces;
+using Managers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc; 
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -14,8 +16,10 @@ namespace TrainWise.Pages.Shared
     [Authorize]
     public class ExerciseCatalogModel : PageModel
     {
-        private readonly ExerciseRepository _exerciseRepo;
         private readonly ILogger<ExerciseCatalogModel> _logger;
+        private readonly IExerciseManager _exerciseManager;
+        private readonly IMuscleManager _muscleManager;
+        private readonly IExerciseMuscleManager _exerciseMuscleManager;
 
         public List<Exercise> Exercises { get; private set; } = new List<Exercise>();
         public string ErrorMessage { get; private set; }
@@ -27,25 +31,28 @@ namespace TrainWise.Pages.Shared
         public string SearchTerm { get; set; }
         public List<Muscle> Muscles { get; set; }
 
-        public ExerciseCatalogModel(ExerciseRepository exerciseRepository, ILogger<ExerciseCatalogModel> logger)
+        public ExerciseCatalogModel(ILogger<ExerciseCatalogModel> logger, IExerciseManager exerciseManager,
+            IMuscleManager muscleManager ,IExerciseMuscleManager exerciseMuscleManager)
         {
-            _exerciseRepo = exerciseRepository;
             _logger = logger;
+            _exerciseManager = exerciseManager;
+            _muscleManager = muscleManager;
+            _exerciseMuscleManager = exerciseMuscleManager;
         }
 
         public async Task OnGetAsync()
         {
             try
             {
-                Muscles = await _exerciseRepo.GetAllMusclesAsync();
+                Muscles = await _muscleManager.GetAllMusclesAsync();
 
                 if (MuscleId.HasValue)
                 {
-                    Exercises = await _exerciseRepo.GetExercisesByMuscleIdAsync(MuscleId.Value, SearchTerm);
+                    Exercises = await _exerciseMuscleManager.GetExercisesByMuscleIdAsync(MuscleId.Value, SearchTerm);
                 }
                 else
                 {
-                    Exercises = await _exerciseRepo.GetExercisesWithMusclesAsync(SearchTerm);
+                    Exercises = await _exerciseManager.GetExercisesWithMusclesAsync(SearchTerm);
                 }
             }
             catch (Exception ex)

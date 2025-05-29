@@ -8,16 +8,17 @@ using Microsoft.Data.SqlClient;
 using Microsoft.AspNetCore.Authentication;
 using System.Security.Claims;
 using MSSQL;
+using Interfaces;
 
 namespace TrainWise.Pages
 {
     public class SignupModel : PageModel
     {
-        private readonly UserRepository _userRepository;
+        private readonly IUserManager _userManager;
 
-        public SignupModel(UserRepository userRepository)
+        public SignupModel(IUserManager userManager)
         {
-            _userRepository = userRepository;
+            _userManager = userManager;
         }
 
 
@@ -52,7 +53,7 @@ namespace TrainWise.Pages
                 return Page();
             }
 
-            long? userId = await _userRepository.RegisterUserAsync(Username, Email, Password);
+            long? userId = await _userManager.RegisterUserAsync(Username, Email, Password);
 
             if (userId == null)
             {

@@ -1,17 +1,31 @@
+using Interfaces;
+using Managers;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using MSSQL;
+using RepositoryInterfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddRazorPages();
+// --- Repositories ---
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IExerciseRepository, ExerciseRepository>();
+builder.Services.AddScoped<IScheduleRepository, ScheduleRepository>();
+builder.Services.AddScoped<IExerciseMuscleRepository, ExerciseMuscleRepository>();
+builder.Services.AddScoped<IMuscleRepository, MuscleRepository>();
 
-builder.Services.AddScoped<UserRepository>();
-builder.Services.AddScoped<ExerciseRepository>();
-builder.Services.AddTransient<ScheduleRepository>();
+// --- Managers ---
+builder.Services.AddScoped<IUserManager, UserManager>();
+builder.Services.AddScoped<IExerciseManager, ExerciseManager>();
+builder.Services.AddScoped<IScheduleManager, ScheduleManager>();
+builder.Services.AddScoped<IExerciseMuscleManager, ExerciseMuscleManager>();
+builder.Services.AddScoped<IMuscleManager, MuscleManager>();
+builder.Services.AddScoped<WorkoutLogsManager>();
+builder.Services.AddScoped<ScheduleExerciseManager>();
 
 
 builder.Services.AddScoped<SqlConnection>(provider =>

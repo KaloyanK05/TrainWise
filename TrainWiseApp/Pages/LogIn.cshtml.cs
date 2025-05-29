@@ -8,18 +8,19 @@ using System.Threading.Tasks;
 using TrainWise.Helpers;
 using TrainWise.Models;
 using MSSQL;
+using Interfaces;
 
 namespace TrainWise.Pages
 {
     public class LoginModel : PageModel
     {
-        private readonly UserRepository _userRepository;
         private readonly ILogger<LoginModel> _logger;
+        private readonly IUserManager _userManager;
 
-        public LoginModel(UserRepository userRepository, ILogger<LoginModel> logger)
+        public LoginModel(ILogger<LoginModel> logger, IUserManager userManager)
         {
-            _userRepository = userRepository;
             _logger = logger;
+            _userManager = userManager;
         }
 
         [BindProperty]
@@ -49,7 +50,7 @@ namespace TrainWise.Pages
 
             try
             {
-                var (userId, passwordValid) = await _userRepository.ValidateUserAsync(Username, Password);
+                var (userId, passwordValid) = await _userManager.ValidateUserAsync(Username, Password);
 
                 if (!passwordValid || userId == 0)
                 {

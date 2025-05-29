@@ -1,3 +1,5 @@
+using Interfaces;
+using Managers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -11,7 +13,8 @@ namespace TrainWise.Pages
     [Authorize]
     public class CreateExerciseModel : PageModel
     {
-        private readonly ExerciseRepository _exerciseRepo;
+        private readonly IExerciseManager _exerciseManager;
+        private readonly IMuscleManager _muscleManager;
 
         [BindProperty]
         public string ExerciseName { get; set; }
@@ -27,9 +30,10 @@ namespace TrainWise.Pages
 
         public string ErrorMessage { get; set; }
 
-        public CreateExerciseModel(ExerciseRepository exerciseRepository)
+        public CreateExerciseModel(IExerciseManager exerciseManager, IMuscleManager muscleManager)
         {
-            _exerciseRepo = exerciseRepository;
+            _exerciseManager = exerciseManager;
+            _muscleManager = muscleManager;
         }
         public List<Muscle> AllMuscles { get; set; } = new List<Muscle>();
 
@@ -44,7 +48,7 @@ namespace TrainWise.Pages
                 }
             }
 
-            AllMuscles = await _exerciseRepo.GetAllMusclesAsync();
+            AllMuscles = await _muscleManager.GetAllMusclesAsync();
         }
 
         public async Task<IActionResult> OnPostAsync()
@@ -62,7 +66,7 @@ namespace TrainWise.Pages
                 return Page();
             }
 
-            var (success, error) = await _exerciseRepo.CreateExerciseAsync(
+            var (success, error) = await _exerciseManager.CreateExerciseAsync(
                 ExerciseName,
                 ExerciseDescription,
                 userId,
