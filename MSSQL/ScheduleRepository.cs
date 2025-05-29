@@ -1,12 +1,13 @@
 ﻿using Microsoft.Data.SqlClient;
 using Models;
+using RepositoryInterfaces;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace MSSQL
 {
-    public class ScheduleRepository
+    public class ScheduleRepository : IScheduleRepository
     {
         private readonly SqlConnection _dbConnection;
 

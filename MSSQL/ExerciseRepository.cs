@@ -7,40 +7,17 @@ using System.Threading.Tasks;
 using System.Data;
 using TrainWise.Models;
 using System.Data.Common;
+using RepositoryInterfaces;
 
 namespace MSSQL
 {
-    public class ExerciseRepository
+    public class ExerciseRepository : IExerciseRepository
     {
         private readonly SqlConnection _dbConnection;
 
         public ExerciseRepository(SqlConnection dbConnection)
         {
             _dbConnection = dbConnection;
-        }
-
-        public async Task<List<Muscle>> GetAllMusclesAsync()
-        {
-            var muscles = new List<Muscle>();
-            var query = "SELECT id, name FROM Muscles ORDER BY name";
-
-            // Safely open the connection only if it's closed
-            if (_dbConnection.State != ConnectionState.Open)
-                await _dbConnection.OpenAsync();
-
-            using var cmd = new SqlCommand(query, _dbConnection);
-            using var reader = await cmd.ExecuteReaderAsync();
-
-            while (await reader.ReadAsync())
-            {
-                muscles.Add(new Muscle
-                {
-                    Id = reader.GetInt64(0),
-                    Name = reader.GetString(1)
-                });
-            }
-
-            return muscles;
         }
 
 
@@ -200,176 +177,6 @@ namespace MSSQL
             }
 
             return null;
-        }
-
-
-
-        public async Task<List<Exercise>> GetExercisesByMuscleIdAsync(long muscleId)
-        {
-            var exercisesDictionary = new Dictionary<long, Exercise>();
-
-            try
-            {
-                if (_dbConnection.State != ConnectionState.Open)
-                    await _dbConnection.OpenAsync();
-
-                var sql = @"
-SELECT
-    e.id              AS ExerciseId,
-    e.user_id         AS UserId,
-    e.name            AS ExerciseName,
-    e.description     AS ExerciseDescription,
-    e.is_precoded     AS IsPrecoded,
-    m.id              AS MuscleId,
-    m.name            AS MuscleName
-FROM dbo.Exercises e
-INNER JOIN dbo.Exercise_Muscles em ON e.id = em.exercise_id
-INNER JOIN dbo.Muscles m ON em.muscle_id = m.id
-WHERE e.id IN (
-    SELECT exercise_id FROM dbo.Exercise_Muscles WHERE muscle_id = @muscleId
-)
-ORDER BY e.name, m.name;";
-
-                using var cmd = new SqlCommand(sql, _dbConnection);
-                cmd.Parameters.AddWithValue("@muscleId", muscleId);
-
-                using var reader = await cmd.ExecuteReaderAsync();
-
-                while (await reader.ReadAsync())
-                {
-                    long exerciseId = reader.GetInt64(reader.GetOrdinal("ExerciseId"));
-
-                    if (!exercisesDictionary.TryGetValue(exerciseId, out Exercise exercise))
-                    {
-                        exercise = new Exercise
-                        {
-                            Id = exerciseId,
-                            User_Id = reader.IsDBNull(reader.GetOrdinal("UserId")) ? (long?)null : reader.GetInt64(reader.GetOrdinal("UserId")),
-                            Name = reader.GetString(reader.GetOrdinal("ExerciseName")),
-                            Description = reader.GetString(reader.GetOrdinal("ExerciseDescription")),
-                            Is_Precoded = reader.GetBoolean(reader.GetOrdinal("IsPrecoded")),
-                            Muscles = new List<Muscle>()
-                        };
-                        exercisesDictionary[exerciseId] = exercise;
-                    }
-
-                    if (!reader.IsDBNull(reader.GetOrdinal("MuscleId")))
-                    {
-                        var muscle = new Muscle
-                        {
-                            Id = reader.GetInt64(reader.GetOrdinal("MuscleId")),
-                            Name = reader.IsDBNull(reader.GetOrdinal("MuscleName")) ? "Unnamed Muscle" : reader.GetString(reader.GetOrdinal("MuscleName"))
-                        };
-
-                        if (!exercise.Muscles.Any(m => m.Id == muscle.Id))
-                        {
-                            exercise.Muscles.Add(muscle);
-                        }
-                    }
-                }
-
-                return exercisesDictionary.Values.ToList();
-            }
-            catch
-            {
-                throw;
-            }
-            finally
-            {
-                if (_dbConnection.State == ConnectionState.Open)
-                    await _dbConnection.CloseAsync();
-            }
-        }
-
-
-        public async Task<List<Exercise>> GetExercisesByMuscleIdAsync(long muscleId, string? searchTerm)
-        {
-            var exercisesDictionary = new Dictionary<long, Exercise>();
-
-            try
-            {
-                if (_dbConnection.State != ConnectionState.Open)
-                    await _dbConnection.OpenAsync();
-
-                var sqlBuilder = new System.Text.StringBuilder(@"
-SELECT
-    e.id              AS ExerciseId,
-    e.user_id         AS UserId,
-    e.name            AS ExerciseName,
-    e.description     AS ExerciseDescription,
-    e.is_precoded     AS IsPrecoded,
-    m.id              AS MuscleId,
-    m.name            AS MuscleName
-FROM dbo.Exercises e
-INNER JOIN dbo.Exercise_Muscles em ON e.id = em.exercise_id
-INNER JOIN dbo.Muscles m ON em.muscle_id = m.id
-WHERE e.id IN (
-    SELECT exercise_id FROM dbo.Exercise_Muscles WHERE muscle_id = @muscleId
-)");
-
-                var parameters = new List<SqlParameter>
-        {
-            new SqlParameter("@muscleId", muscleId)
-        };
-
-                if (!string.IsNullOrWhiteSpace(searchTerm))
-                {
-                    sqlBuilder.Append(" AND (LOWER(e.name) LIKE @searchTerm OR LOWER(e.description) LIKE @searchTerm)");
-                    parameters.Add(new SqlParameter("@searchTerm", $"%{searchTerm.ToLower()}%"));
-                }
-
-                sqlBuilder.Append(" ORDER BY e.name, m.name;");
-                var finalQuery = sqlBuilder.ToString();
-
-                using var cmd = new SqlCommand(finalQuery, _dbConnection);
-                cmd.Parameters.AddRange(parameters.ToArray());
-
-                using var reader = await cmd.ExecuteReaderAsync();
-
-                while (await reader.ReadAsync())
-                {
-                    long exerciseId = reader.GetInt64(reader.GetOrdinal("ExerciseId"));
-
-                    if (!exercisesDictionary.TryGetValue(exerciseId, out Exercise exercise))
-                    {
-                        exercise = new Exercise
-                        {
-                            Id = exerciseId,
-                            User_Id = reader.IsDBNull(reader.GetOrdinal("UserId")) ? (long?)null : reader.GetInt64(reader.GetOrdinal("UserId")),
-                            Name = reader.GetString(reader.GetOrdinal("ExerciseName")),
-                            Description = reader.GetString(reader.GetOrdinal("ExerciseDescription")),
-                            Is_Precoded = reader.GetBoolean(reader.GetOrdinal("IsPrecoded")),
-                            Muscles = new List<Muscle>()
-                        };
-                        exercisesDictionary[exerciseId] = exercise;
-                    }
-
-                    if (!reader.IsDBNull(reader.GetOrdinal("MuscleId")))
-                    {
-                        var muscle = new Muscle
-                        {
-                            Id = reader.GetInt64(reader.GetOrdinal("MuscleId")),
-                            Name = reader.IsDBNull(reader.GetOrdinal("MuscleName")) ? "Unnamed Muscle" : reader.GetString(reader.GetOrdinal("MuscleName"))
-                        };
-
-                        if (!exercise.Muscles.Any(m => m.Id == muscle.Id))
-                        {
-                            exercise.Muscles.Add(muscle);
-                        }
-                    }
-                }
-
-                return exercisesDictionary.Values.ToList();
-            }
-            catch
-            {
-                throw;
-            }
-            finally
-            {
-                if (_dbConnection.State == ConnectionState.Open)
-                    await _dbConnection.CloseAsync();
-            }
-        }
+        } 
     }
 }

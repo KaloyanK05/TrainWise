@@ -5,10 +5,11 @@ using System.Text;
 using System.Threading.Tasks;
 using TrainWise.Helpers;
 using Microsoft.Data.SqlClient;
+using RepositoryInterfaces;
 
 namespace MSSQL
 {
-    public class UserRepository
+    public class UserRepository : IUserRepository
     {
         private readonly SqlConnection _dbConnection;
 

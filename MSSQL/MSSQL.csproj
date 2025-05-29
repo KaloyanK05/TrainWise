@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Models1\Models.csproj" />
+    <ProjectReference Include="..\RepositoryInterfaces\RepositoryInterfaces.csproj" />
   </ItemGroup>
 
 </Project>
