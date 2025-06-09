@@ -2,14 +2,26 @@
 {
     public class User
     {
-        public long Id { get; set; }           
-        public string Username { get; set; }  
-        public string Email { get; set; }     
-        public string Password_Hash { get; set; }  
+        public long Id { get; set; }
 
-        public DateTime Created_At { get; set; }  
+        public string Username { get; private set; }
+
+        public string Email { get; private set; }
+
+        public string PasswordHash { get; private set; }
+
+        public DateTime CreatedAt { get; private set; }
 
         public User()
-        { }
+        {
+        }
+
+        public User(string username, string email, string passwordHash, DateTime? createdAt = null)
+        {
+            Username = username;
+            Email = email;
+            PasswordHash = passwordHash;
+            CreatedAt = createdAt ?? DateTime.UtcNow;
+        }
     }
 }

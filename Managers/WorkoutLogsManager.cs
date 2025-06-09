@@ -10,11 +10,6 @@ namespace Managers
 {
     public class WorkoutLogsManager : IWorkoutLogsManager
     {
-        private List<WorkoutLogs> workoutLogs = new List<WorkoutLogs>();
 
-        public void AddWorkoutLogs(WorkoutLogs workoutLogs)
-        {
-            this.workoutLogs.Add(workoutLogs);
-        }
     }
 }

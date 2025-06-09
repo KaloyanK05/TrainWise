@@ -6,7 +6,6 @@ namespace Interfaces
 {
     public interface IExerciseMuscleManager
     {
-        void AddExerciseMuscle(ExerciseMuscle exerciseMuscle);
         Task<List<Exercise>> GetExercisesByMuscleIdAsync(long muscleId);
         Task<List<Exercise>> GetExercisesByMuscleIdAsync(long muscleId, string? searchTerm);
     }

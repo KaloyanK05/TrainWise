@@ -9,6 +9,5 @@ namespace Interfaces
 {
     public interface IWorkoutLogsManager
     {
-        void AddWorkoutLogs(WorkoutLogs workoutLogs);
     }
 }

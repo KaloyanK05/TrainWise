@@ -55,29 +55,33 @@ ORDER BY e.name, m.name;";
 
                     if (!exercisesDictionary.TryGetValue(exerciseId, out Exercise exercise))
                     {
-                        exercise = new Exercise
+                        var userId = reader.IsDBNull(reader.GetOrdinal("UserId"))
+                            ? (long?)null
+                            : reader.GetInt64(reader.GetOrdinal("UserId"));
+                        var name = reader.GetString(reader.GetOrdinal("ExerciseName"));
+                        var description = reader.GetString(reader.GetOrdinal("ExerciseDescription"));
+                        var isPrecoded = reader.GetBoolean(reader.GetOrdinal("IsPrecoded"));
+
+                        exercise = new Exercise(name, description, isPrecoded, userId)
                         {
-                            Id = exerciseId,
-                            User_Id = reader.IsDBNull(reader.GetOrdinal("UserId")) ? (long?)null : reader.GetInt64(reader.GetOrdinal("UserId")),
-                            Name = reader.GetString(reader.GetOrdinal("ExerciseName")),
-                            Description = reader.GetString(reader.GetOrdinal("ExerciseDescription")),
-                            Is_Precoded = reader.GetBoolean(reader.GetOrdinal("IsPrecoded")),
-                            Muscles = new List<Muscle>()
+                            Id = exerciseId
                         };
+
                         exercisesDictionary[exerciseId] = exercise;
                     }
 
                     if (!reader.IsDBNull(reader.GetOrdinal("MuscleId")))
                     {
-                        var muscle = new Muscle
-                        {
-                            Id = reader.GetInt64(reader.GetOrdinal("MuscleId")),
-                            Name = reader.IsDBNull(reader.GetOrdinal("MuscleName")) ? "Unnamed Muscle" : reader.GetString(reader.GetOrdinal("MuscleName"))
-                        };
+                        var muscleIdFromDb = reader.GetInt64(reader.GetOrdinal("MuscleId"));
+                        var muscleName = reader.IsDBNull(reader.GetOrdinal("MuscleName"))
+                            ? "Unnamed Muscle"
+                            : reader.GetString(reader.GetOrdinal("MuscleName"));
+
+                        var muscle = new Muscle(muscleIdFromDb, muscleName);
 
                         if (!exercise.Muscles.Any(m => m.Id == muscle.Id))
                         {
-                            exercise.Muscles.Add(muscle);
+                            exercise.AddMuscle(muscle);
                         }
                     }
                 }
@@ -146,29 +150,33 @@ WHERE e.id IN (
 
                     if (!exercisesDictionary.TryGetValue(exerciseId, out Exercise exercise))
                     {
-                        exercise = new Exercise
+                        var userId = reader.IsDBNull(reader.GetOrdinal("UserId"))
+                            ? (long?)null
+                            : reader.GetInt64(reader.GetOrdinal("UserId"));
+                        var name = reader.GetString(reader.GetOrdinal("ExerciseName"));
+                        var description = reader.GetString(reader.GetOrdinal("ExerciseDescription"));
+                        var isPrecoded = reader.GetBoolean(reader.GetOrdinal("IsPrecoded"));
+
+                        exercise = new Exercise(name, description, isPrecoded, userId)
                         {
-                            Id = exerciseId,
-                            User_Id = reader.IsDBNull(reader.GetOrdinal("UserId")) ? (long?)null : reader.GetInt64(reader.GetOrdinal("UserId")),
-                            Name = reader.GetString(reader.GetOrdinal("ExerciseName")),
-                            Description = reader.GetString(reader.GetOrdinal("ExerciseDescription")),
-                            Is_Precoded = reader.GetBoolean(reader.GetOrdinal("IsPrecoded")),
-                            Muscles = new List<Muscle>()
+                            Id = exerciseId
                         };
+
                         exercisesDictionary[exerciseId] = exercise;
                     }
 
                     if (!reader.IsDBNull(reader.GetOrdinal("MuscleId")))
                     {
-                        var muscle = new Muscle
-                        {
-                            Id = reader.GetInt64(reader.GetOrdinal("MuscleId")),
-                            Name = reader.IsDBNull(reader.GetOrdinal("MuscleName")) ? "Unnamed Muscle" : reader.GetString(reader.GetOrdinal("MuscleName"))
-                        };
+                        var muscleIdFromDb = reader.GetInt64(reader.GetOrdinal("MuscleId"));
+                        var muscleName = reader.IsDBNull(reader.GetOrdinal("MuscleName"))
+                            ? "Unnamed Muscle"
+                            : reader.GetString(reader.GetOrdinal("MuscleName"));
+
+                        var muscle = new Muscle(muscleIdFromDb, muscleName);
 
                         if (!exercise.Muscles.Any(m => m.Id == muscle.Id))
                         {
-                            exercise.Muscles.Add(muscle);
+                            exercise.AddMuscle(muscle);
                         }
                     }
                 }

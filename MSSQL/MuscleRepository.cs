@@ -34,10 +34,10 @@ namespace MSSQL
             while (await reader.ReadAsync())
             {
                 muscles.Add(new Muscle
-                {
-                    Id = reader.GetInt64(0),
-                    Name = reader.GetString(1)
-                });
+                (
+                    reader.GetInt64(0),
+                    reader.GetString(1)
+                ));
             }
 
             return muscles;

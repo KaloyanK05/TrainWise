@@ -9,7 +9,6 @@ namespace TrainWise.Pages
 
         public void OnGet()
         {
-            // Load pre-built exercises from your database
             Exercises = LoadExercisesFromDatabase(); // replace with your DB logic
         }
 

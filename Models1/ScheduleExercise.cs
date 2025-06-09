@@ -1,16 +1,37 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Models
 {
     public class ScheduleExercise
     {
         public long Id { get; set; }
-        public long Schedule_Id { get; set; }
-        public long Exercise_Id { get; set; }
+        public long ScheduleId { get; set; }
+        public long ExerciseId { get; set; }
         public int Sets { get; set; }
+
+        public ScheduleExercise() { }
+
+        public ScheduleExercise(long exerciseId, int sets)
+        {
+            ExerciseId = exerciseId;
+            Sets = sets;
+        }
+
+        public ScheduleExercise(long scheduleId, long exerciseId, int sets)
+        {
+            ScheduleId = scheduleId;
+            ExerciseId = exerciseId;
+            Sets = sets;
+        }
+
+        public void SetScheduleId(long scheduleId)
+        {
+            ScheduleId = scheduleId;
+        }
+
+        public void UpdateSets(int newSetCount)
+        {
+            Sets = newSetCount;
+        }
     }
 }

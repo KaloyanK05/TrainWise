@@ -24,7 +24,7 @@ namespace TrainWise.Pages
 
 
         public List<Exercise> ScheduleExercises { get; private set; } = new List<Exercise>();
-        [BindProperty (SupportsGet = true)]
+        [BindProperty(SupportsGet = true)]
         public Schedule Schedule { get; set; }
         public List<ScheduleExercise> SavedExercises { get; set; } = new List<ScheduleExercise>();
 
@@ -40,7 +40,7 @@ namespace TrainWise.Pages
         [BindProperty]
         public int Sets { get; set; }
 
-        public CreateScheduleModel(ILogger<CreateScheduleModel> logger, IScheduleManager scheduleManager, 
+        public CreateScheduleModel(ILogger<CreateScheduleModel> logger, IScheduleManager scheduleManager,
             IMuscleManager muscleManager, IExerciseMuscleManager exerciseMuscleManager, IExerciseManager exerciseManager)
         {
             _logger = logger;
@@ -66,12 +66,12 @@ namespace TrainWise.Pages
                     Exercises = await _exerciseManager.GetExercisesWithMusclesAsync(SearchTerm);
                 }
                 ScheduleExercises = HttpContext.Session.Get<List<Exercise>>("ScheduleExercises") ?? new List<Exercise>();
-               
+
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to load exercises.");
-                    ErrorMessage = "An error occurred while loading exercises.";
+                ErrorMessage = "An error occurred while loading exercises.";
             }
         }
 
@@ -88,8 +88,8 @@ namespace TrainWise.Pages
 
                 var scheduleExercise = new ScheduleExercise
                 {
-                    Schedule_Id = 1,
-                    Exercise_Id = exercise.Id,
+                    ScheduleId = 1,
+                    ExerciseId = exercise.Id,
                     Sets = this.Sets
                 };
 
@@ -113,15 +113,15 @@ namespace TrainWise.Pages
             {
                 long userId = CookieHelper.GetUserIdFromClaimsPrincipal(User);
 
-                Schedule.User_id = userId;
-                Schedule.created_at = DateTime.UtcNow;
+                Schedule.UserId = userId;
+                Schedule.CreatedAt = DateTime.UtcNow;
 
                 var savedScheduleExercises = HttpContext.Session.Get<List<ScheduleExercise>>("SavedScheduleExercises") ?? new List<ScheduleExercise>();
 
                 if (!savedScheduleExercises.Any())
                 {
                     ModelState.AddModelError(string.Empty, "Please add at least one exercise before creating a schedule.");
-                    await OnGetAsync(); 
+                    await OnGetAsync();
                     return Page();
                 }
 

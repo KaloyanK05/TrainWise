@@ -13,16 +13,10 @@ namespace Managers
     public class ExerciseMuscleManager : IExerciseMuscleManager
     {
         private readonly IExerciseMuscleRepository _exerciseMuscleRepository;
-        private List<ExerciseMuscle> exerciseMuscles = new List<ExerciseMuscle>();
 
         public ExerciseMuscleManager(IExerciseMuscleRepository repository)
         {
             _exerciseMuscleRepository = repository;
-        }
-
-        public void AddExerciseMuscle(ExerciseMuscle exerciseMuscle)
-        {
-            exerciseMuscles.Add(exerciseMuscle);
         }
 
         public async Task<List<Exercise>> GetExercisesByMuscleIdAsync(long muscleId)

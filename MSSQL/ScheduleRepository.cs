@@ -31,9 +31,9 @@ namespace MSSQL
                 ";
 
                 using var scheduleCmd = new SqlCommand(insertScheduleSql, _dbConnection, (SqlTransaction)transaction);
-                scheduleCmd.Parameters.AddWithValue("@UserId", schedule.User_id);
+                scheduleCmd.Parameters.AddWithValue("@UserId", schedule.UserId);
                 scheduleCmd.Parameters.AddWithValue("@Name", schedule.Name);
-                scheduleCmd.Parameters.AddWithValue("@CreatedAt", schedule.created_at);
+                scheduleCmd.Parameters.AddWithValue("@CreatedAt", schedule.CreatedAt);
 
                 var scheduleIdObj = await scheduleCmd.ExecuteScalarAsync();
                 long scheduleId = Convert.ToInt64(scheduleIdObj);
@@ -47,7 +47,7 @@ namespace MSSQL
                 {
                     using var seCmd = new SqlCommand(insertScheduleExerciseSql, _dbConnection, (SqlTransaction)transaction);
                     seCmd.Parameters.AddWithValue("@ScheduleId", scheduleId);
-                    seCmd.Parameters.AddWithValue("@ExerciseId", se.Exercise_Id);
+                    seCmd.Parameters.AddWithValue("@ExerciseId", se.ExerciseId);
                     seCmd.Parameters.AddWithValue("@Sets", se.Sets);
                     await seCmd.ExecuteNonQueryAsync();
                 }

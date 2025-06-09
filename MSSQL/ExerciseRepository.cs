@@ -81,17 +81,17 @@ namespace MSSQL
                     await _dbConnection.OpenAsync();
 
                 var sqlBuilder = new System.Text.StringBuilder(@"
-            SELECT
-                e.id              AS ExerciseId,
-                e.user_id         AS UserId,
-                e.name            AS ExerciseName,
-                e.description     AS ExerciseDescription,
-                e.is_precoded     AS IsPrecoded,
-                m.id              AS MuscleId,
-                m.name            AS MuscleName
-            FROM dbo.Exercises e
-            LEFT JOIN dbo.Exercise_Muscles em ON e.id = em.exercise_id
-            LEFT JOIN dbo.Muscles m ON em.muscle_id = m.id");
+SELECT
+    e.id              AS ExerciseId,
+    e.user_id         AS UserId,
+    e.name            AS ExerciseName,
+    e.description     AS ExerciseDescription,
+    e.is_precoded     AS IsPrecoded,
+    m.id              AS MuscleId,
+    m.name            AS MuscleName
+FROM dbo.Exercises e
+LEFT JOIN dbo.Exercise_Muscles em ON e.id = em.exercise_id
+LEFT JOIN dbo.Muscles m ON em.muscle_id = m.id");
 
                 var parameters = new List<SqlParameter>();
 
@@ -115,29 +115,29 @@ namespace MSSQL
 
                     if (!exercisesDictionary.TryGetValue(exerciseId, out Exercise exercise))
                     {
-                        exercise = new Exercise
+                        var userId = reader.IsDBNull(reader.GetOrdinal("UserId")) ? (long?)null : reader.GetInt64(reader.GetOrdinal("UserId"));
+                        var name = reader.GetString(reader.GetOrdinal("ExerciseName"));
+                        var description = reader.GetString(reader.GetOrdinal("ExerciseDescription"));
+                        var isPrecoded = reader.GetBoolean(reader.GetOrdinal("IsPrecoded"));
+
+                        exercise = new Exercise(name, description, isPrecoded, userId)
                         {
-                            Id = exerciseId,
-                            User_Id = reader.IsDBNull(reader.GetOrdinal("UserId")) ? (long?)null : reader.GetInt64(reader.GetOrdinal("UserId")),
-                            Name = reader.GetString(reader.GetOrdinal("ExerciseName")),
-                            Description = reader.GetString(reader.GetOrdinal("ExerciseDescription")),
-                            Is_Precoded = reader.GetBoolean(reader.GetOrdinal("IsPrecoded")),
-                            Muscles = new List<Muscle>()
+                            Id = exerciseId
                         };
+
                         exercisesDictionary[exerciseId] = exercise;
                     }
 
                     if (!reader.IsDBNull(reader.GetOrdinal("MuscleId")))
                     {
-                        var muscle = new Muscle
-                        {
-                            Id = reader.GetInt64(reader.GetOrdinal("MuscleId")),
-                            Name = reader.IsDBNull(reader.GetOrdinal("MuscleName")) ? "Unnamed Muscle" : reader.GetString(reader.GetOrdinal("MuscleName"))
-                        };
+                        var muscleId = reader.GetInt64(reader.GetOrdinal("MuscleId"));
+                        var muscleName = reader.IsDBNull(reader.GetOrdinal("MuscleName")) ? "Unnamed Muscle" : reader.GetString(reader.GetOrdinal("MuscleName"));
+
+                        var muscle = new Muscle(muscleId, muscleName);
 
                         if (!exercise.Muscles.Any(m => m.Id == muscle.Id))
                         {
-                            exercise.Muscles.Add(muscle);
+                            exercise.AddMuscle(muscle);
                         }
                     }
                 }
@@ -150,33 +150,68 @@ namespace MSSQL
             }
             finally
             {
-                // Optionally close the connection only if you opened it in this method.
                 if (_dbConnection.State == ConnectionState.Open)
                     await _dbConnection.CloseAsync();
             }
         }
+
 
         public async Task<Exercise?> GetExerciseByIdAsync(long exerciseId)
         {
             if (_dbConnection.State != ConnectionState.Open)
                 await _dbConnection.OpenAsync();
 
-            var query = "SELECT Id, Name, Description FROM Exercises WHERE Id = @Id";
-            using var command = new SqlCommand(query, _dbConnection);
+            Exercise? exercise = null;
+
+            var sql = @"
+SELECT
+    e.Id AS ExerciseId,
+    e.Name,
+    e.Description,
+    e.Is_Precoded,
+    e.User_Id,
+    m.Id AS MuscleId,
+    m.Name AS MuscleName
+FROM dbo.Exercises e
+LEFT JOIN dbo.Exercise_Muscles em ON e.Id = em.exercise_id
+LEFT JOIN dbo.Muscles m ON em.muscle_id = m.Id
+WHERE e.Id = @Id";
+
+            using var command = new SqlCommand(sql, _dbConnection);
             command.Parameters.AddWithValue("@Id", exerciseId);
 
             using var reader = await command.ExecuteReaderAsync();
-            if (await reader.ReadAsync())
+
+            while (await reader.ReadAsync())
             {
-                return new Exercise
+                if (exercise == null)
                 {
-                    Id = reader.GetInt64(reader.GetOrdinal("Id")),
-                    Name = reader.GetString(reader.GetOrdinal("Name")),
-                    Description = reader.GetString(reader.GetOrdinal("Description")),
-                };
+                    var name = reader.GetString(reader.GetOrdinal("Name"));
+                    var description = reader.GetString(reader.GetOrdinal("Description"));
+                    var isPrecoded = reader.GetBoolean(reader.GetOrdinal("Is_Precoded"));
+                    var userId = reader.IsDBNull(reader.GetOrdinal("User_Id")) ? (long?)null : reader.GetInt64(reader.GetOrdinal("User_Id"));
+
+                    exercise = new Exercise(name, description, isPrecoded, userId)
+                    {
+                        Id = reader.GetInt64(reader.GetOrdinal("ExerciseId"))
+                    };
+                }
+
+                if (!reader.IsDBNull(reader.GetOrdinal("MuscleId")))
+                {
+                    var muscleId = reader.GetInt64(reader.GetOrdinal("MuscleId"));
+                    var muscleName = reader.IsDBNull(reader.GetOrdinal("MuscleName")) ? "Unnamed Muscle" : reader.GetString(reader.GetOrdinal("MuscleName"));
+
+                    var muscle = new Muscle(muscleId, muscleName);
+
+                    if (!exercise.Muscles.Any(m => m.Id == muscle.Id))
+                    {
+                        exercise.Muscles.Add(muscle);
+                    }
+                }
             }
 
-            return null;
-        } 
+            return exercise;
+        }
     }
 }
