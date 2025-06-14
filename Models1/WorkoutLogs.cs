@@ -11,6 +11,7 @@ namespace Models
         public int Repetitions { get; private set; }
         public double Weight { get; private set; }
 
+        public WorkoutLog() { }
         public WorkoutLog(long scheduleExerciseId, DateTime date, int setNumber, int repetitions, double weight)
         {
             ScheduleExerciseId = scheduleExerciseId;
@@ -18,16 +19,6 @@ namespace Models
             SetNumber = setNumber;
             Repetitions = repetitions;
             Weight = weight;
-        }
-
-        public void UpdateReps(int newReps)
-        {
-            Repetitions = newReps;
-        }
-
-        public void UpdateWeight(double newWeight)
-        {
-            Weight = newWeight;
         }
     }
 }

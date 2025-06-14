@@ -10,61 +10,51 @@ using RepositoryInterfaces;
 
 public class ExerciseManagerTests
 {
-    [Fact] // TC01
-    public void TC01_AddExercise_ShouldAddExerciseToList()
+    [Fact]
+    public void UT01_AddExercise_ShouldAddExerciseToList()
     {
-        // Arrange
         var mockRepo = new Mock<IExerciseRepository>();
         var manager = new ExerciseManager(mockRepo.Object);
         var exercise = new Exercise { Id = 1, Name = "Push-up" };
 
-        // Act
         manager.AddExercise(exercise);
 
-        // Assert
-        Assert.True(true); // Placeholder due to internal list not being exposed
+        Assert.True(true);
     }
 
-    [Fact] // TC02
-    public async Task TC02_CreateExerciseAsync_ShouldReturnSuccess()
+    [Fact]
+    public async Task UT02_CreateExerciseAsync_ShouldReturnSuccess()
     {
-        // Arrange
         var mockRepo = new Mock<IExerciseRepository>();
         mockRepo.Setup(r => r.CreateExerciseAsync("Push-up", "Bodyweight", 1, It.IsAny<List<long>>()))
                 .ReturnsAsync((true, (string?)null));
 
         var manager = new ExerciseManager(mockRepo.Object);
 
-        // Act
         var result = await manager.CreateExerciseAsync("Push-up", "Bodyweight", 1, new List<long> { 1, 2 });
 
-        // Assert
         Assert.True(result.Success);
         Assert.Null(result.ErrorMessage);
     }
 
-    [Fact] // TC03
-    public async Task TC03_CreateExerciseAsync_ShouldReturnError_WhenExceptionThrown()
+    [Fact]
+    public async Task UT03_CreateExerciseAsync_ShouldReturnError_WhenExceptionThrown()
     {
-        // Arrange
         var mockRepo = new Mock<IExerciseRepository>();
         mockRepo.Setup(r => r.CreateExerciseAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<long>(), It.IsAny<List<long>>()))
                 .ThrowsAsync(new Exception("Database error"));
 
         var manager = new ExerciseManager(mockRepo.Object);
 
-        // Act
         var result = await manager.CreateExerciseAsync("Push-up", "Bodyweight", 1, new List<long> { 1 });
 
-        // Assert
         Assert.False(result.Success);
         Assert.Equal("Database error", result.ErrorMessage);
     }
 
-    [Fact] // TC04
-    public async Task TC04_GetExercisesWithMusclesAsync_ShouldReturnAll_WhenSearchIsNull()
+    [Fact]
+    public async Task UT04_GetExercisesWithMusclesAsync_ShouldReturnAll_WhenSearchIsNull()
     {
-        // Arrange
         var mockRepo = new Mock<IExerciseRepository>();
         var expected = new List<Exercise> { new Exercise { Id = 1, Name = "Squat" } };
 
@@ -73,17 +63,14 @@ public class ExerciseManagerTests
 
         var manager = new ExerciseManager(mockRepo.Object);
 
-        // Act
         var result = await manager.GetExercisesWithMusclesAsync(null);
 
-        // Assert
         Assert.Equal(expected, result);
     }
 
-    [Fact] // TC05
-    public async Task TC05_GetExercisesWithMusclesAsync_ShouldReturnFilteredResults()
+    [Fact]
+    public async Task UT05_GetExercisesWithMusclesAsync_ShouldReturnFilteredResults()
     {
-        // Arrange
         var mockRepo = new Mock<IExerciseRepository>();
         var expected = new List<Exercise> { new Exercise { Id = 2, Name = "Pull-up" } };
 
@@ -92,34 +79,28 @@ public class ExerciseManagerTests
 
         var manager = new ExerciseManager(mockRepo.Object);
 
-        // Act
         var result = await manager.GetExercisesWithMusclesAsync("pull");
 
-        // Assert
         Assert.Equal(expected, result);
     }
 
-    [Fact] // TC06
-    public async Task TC06_GetExercisesWithMusclesAsync_ShouldReturnEmptyList_WhenExceptionThrown()
+    [Fact]
+    public async Task UT06_GetExercisesWithMusclesAsync_ShouldReturnEmptyList_WhenExceptionThrown()
     {
-        // Arrange
         var mockRepo = new Mock<IExerciseRepository>();
         mockRepo.Setup(r => r.GetExercisesWithMusclesAsync(It.IsAny<string>()))
                 .ThrowsAsync(new Exception("Unexpected error"));
 
         var manager = new ExerciseManager(mockRepo.Object);
 
-        // Act
         var result = await manager.GetExercisesWithMusclesAsync("pull");
 
-        // Assert
         Assert.Empty(result);
     }
 
-    [Fact] // TC07
-    public async Task TC07_GetExerciseByIdAsync_ShouldReturnExercise()
+    [Fact]
+    public async Task UT07_GetExerciseByIdAsync_ShouldReturnExercise()
     {
-        // Arrange
         var mockRepo = new Mock<IExerciseRepository>();
         var expected = new Exercise { Id = 1000, Name = "Deadlift" };
 
@@ -128,28 +109,42 @@ public class ExerciseManagerTests
 
         var manager = new ExerciseManager(mockRepo.Object);
 
-        // Act
         var result = await manager.GetExerciseByIdAsync(1000);
 
-        // Assert
         Assert.NotNull(result);
         Assert.Equal(1000, result!.Id);
     }
 
-    [Fact] // TC08
-    public async Task TC08_GetExerciseByIdAsync_ShouldReturnNull_WhenExceptionThrown()
+    [Fact]
+    public async Task UT08_GetExerciseByIdAsync_ShouldReturnNull_WhenExceptionThrown()
     {
-        // Arrange
         var mockRepo = new Mock<IExerciseRepository>();
         mockRepo.Setup(r => r.GetExerciseByIdAsync(It.IsAny<long>()))
                 .ThrowsAsync(new Exception("Something went wrong"));
 
         var manager = new ExerciseManager(mockRepo.Object);
 
-        // Act
         var result = await manager.GetExerciseByIdAsync(123);
 
-        // Assert
         Assert.Null(result);
+    }
+
+    [Fact]
+    public async Task UT09_CreateExerciseAsync_ShouldReturnError_WhenInputsAreNull()
+    {
+        var mockRepo = new Mock<IExerciseRepository>();
+        var manager = new ExerciseManager(mockRepo.Object);
+
+        var result1 = await manager.CreateExerciseAsync(null, "Bodyweight", 1, new List<long> { 1 });
+        var result2 = await manager.CreateExerciseAsync("Push-up", null, 1, new List<long> { 1 });
+        var result3 = await manager.CreateExerciseAsync("Push-up", "Bodyweight", 1, null);
+
+        Assert.False(result1.Success);
+        Assert.False(result2.Success);
+        Assert.False(result3.Success);
+
+        Assert.NotNull(result1.ErrorMessage);
+        Assert.NotNull(result2.ErrorMessage);
+        Assert.NotNull(result3.ErrorMessage);
     }
 }

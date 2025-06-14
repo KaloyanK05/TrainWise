@@ -34,14 +34,5 @@ namespace Models
             CreatedAt = createdAt;
             Exercises = new List<Exercise>(exercises);
         }
-        public void AddExercise(Exercise exercise)
-        {
-             Exercises.Add(exercise);
-        }
-
-        public void RemoveExercise(Exercise exercise)
-        {
-            Exercises.Remove(exercise);
-        }
     }
 }

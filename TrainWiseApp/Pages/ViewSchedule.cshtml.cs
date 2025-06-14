@@ -1,15 +1,17 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace TrainWise.Pages
 {
+    [Authorize]
     public class ViewScheduleModel : PageModel
     {
         public List<Exercise> Exercises { get; set; }
 
         public void OnGet()
         {
-            Exercises = LoadExercisesFromDatabase(); // replace with your DB logic
+            Exercises = LoadExercisesFromDatabase(); 
         }
 
         [BindProperty]

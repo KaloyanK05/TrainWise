@@ -10,7 +10,7 @@ using RepositoryInterfaces;
 public class ScheduleManagerTests
 {
     [Fact]
-    public void TC01_AddSchedule_ShouldAddScheduleToList()
+    public void UT01_AddSchedule_ShouldAddScheduleToList()
     {
         var mockRepo = new Mock<IScheduleRepository>();
         var manager = new ScheduleManager(mockRepo.Object);
@@ -22,7 +22,7 @@ public class ScheduleManagerTests
     }
 
     [Fact]
-    public async Task TC02_CreateScheduleWithExercisesAsync_ShouldReturnScheduleId()
+    public async Task UT02_CreateScheduleWithExercisesAsync_ShouldReturnScheduleId()
     {
         var mockRepo = new Mock<IScheduleRepository>();
         var schedule = new Schedule(1, "Morning Workout", 10);
@@ -39,4 +39,15 @@ public class ScheduleManagerTests
 
         Assert.Equal(42L, result);
     }
+
+    [Fact]
+    public async Task UT03_CreateScheduleWithExercisesAsync_ShouldThrowArgumentNullException_WhenInputsAreNull()
+    {
+        var mockRepo = new Mock<IScheduleRepository>();
+        var manager = new ScheduleManager(mockRepo.Object);
+
+        await Assert.ThrowsAsync<ArgumentNullException>(async () =>
+            await manager.CreateScheduleWithExercisesAsync(null, null));
+    }
+
 }

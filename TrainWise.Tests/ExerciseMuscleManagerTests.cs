@@ -11,7 +11,7 @@ using RepositoryInterfaces;
 public class ExerciseMuscleManagerTests
 {
     [Fact]
-    public async Task TC01_GetExercisesByMuscleIdAsync_ShouldReturnExercises()
+    public async Task UT01_GetExercisesByMuscleIdAsync_ShouldReturnExercises()
     {
         var mockRepo = new Mock<IExerciseMuscleRepository>();
         var expected = new List<Exercise> { new Exercise { Id = 1, Name = "Bench Press" } };
@@ -24,7 +24,7 @@ public class ExerciseMuscleManagerTests
     }
 
     [Fact]
-    public async Task TC02_GetExercisesByMuscleIdAsync_ShouldReturnEmptyList_OnException()
+    public async Task UT02_GetExercisesByMuscleIdAsync_ShouldReturnEmptyList_OnException()
     {
         var mockRepo = new Mock<IExerciseMuscleRepository>();
         mockRepo.Setup(r => r.GetExercisesByMuscleIdAsync(It.IsAny<long>())).ThrowsAsync(new Exception());
@@ -36,7 +36,7 @@ public class ExerciseMuscleManagerTests
     }
 
     [Fact]
-    public async Task TC03_GetExercisesByMuscleIdAsync_WithSearchTerm_ShouldReturnFilteredExercises()
+    public async Task UT03_GetExercisesByMuscleIdAsync_WithSearchTerm_ShouldReturnFilteredExercises()
     {
         var mockRepo = new Mock<IExerciseMuscleRepository>();
         var expected = new List<Exercise> { new Exercise { Id = 2, Name = "Push-up" } };
@@ -49,7 +49,7 @@ public class ExerciseMuscleManagerTests
     }
 
     [Fact]
-    public async Task TC04_GetExercisesByMuscleIdAsync_WithSearchTerm_ShouldReturnEmptyList_OnException()
+    public async Task UT04_GetExercisesByMuscleIdAsync_WithSearchTerm_ShouldReturnEmptyList_OnException()
     {
         var mockRepo = new Mock<IExerciseMuscleRepository>();
         mockRepo.Setup(r => r.GetExercisesByMuscleIdAsync(It.IsAny<long>(), It.IsAny<string>())).ThrowsAsync(new Exception());
@@ -58,5 +58,24 @@ public class ExerciseMuscleManagerTests
         var result = await manager.GetExercisesByMuscleIdAsync(3, "push");
 
         Assert.Empty(result);
+    }
+
+    [Fact]
+    public async Task UT05_GetExercisesByMuscleIdAsync_WithNullSearch_ShouldReturnAllExercises()
+    {
+        var mockRepo = new Mock<IExerciseMuscleRepository>();
+        var expected = new List<Exercise>
+        {
+            new Exercise { Id = 1, Name = "Squat" },
+            new Exercise { Id = 2, Name = "Lunge" }
+        };
+
+        mockRepo.Setup(r => r.GetExercisesByMuscleIdAsync(4, null)).ReturnsAsync(expected);
+
+        var manager = new ExerciseMuscleManager(mockRepo.Object);
+
+        var result = await manager.GetExercisesByMuscleIdAsync(4, null);
+
+        Assert.Equal(expected, result);
     }
 }

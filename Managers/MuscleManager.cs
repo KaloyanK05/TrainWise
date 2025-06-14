@@ -27,7 +27,14 @@ namespace Managers
 
         public async Task<List<Muscle>> GetAllMusclesAsync()
         {
-            return await _muscleRepository.GetAllMusclesAsync();
+            try
+            {
+                return await _muscleRepository.GetAllMusclesAsync();
+            }
+            catch
+            {
+                return new List<Muscle>(); 
+            }
         }
     }
 }

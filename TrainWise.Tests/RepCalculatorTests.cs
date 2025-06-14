@@ -13,7 +13,7 @@ namespace TrainWise.Tests
         public void CalculateOneRepMax_ValidInputs_ReturnsExpectedResult(double weight, int reps, double expected)
         {
             var result = RepCalculatorHelper.CalculateOneRepMax(weight, reps);
-            Assert.Equal(expected, result, 2); // precision: 2 decimal places
+            Assert.Equal(expected, result, 2);
         }
 
         [Theory]

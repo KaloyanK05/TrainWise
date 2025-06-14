@@ -8,7 +8,7 @@ using RepositoryInterfaces;
 public class UserManagerTests
 {
     [Fact]
-    public async Task TC01_ValidateUserAsync_ShouldReturnUserIdAndPasswordValid()
+    public async Task UT01_ValidateUserAsync_ShouldReturnUserIdAndPasswordValid()
     {
         var mockRepo = new Mock<IUserRepository>();
         string username = "testuser";
@@ -26,7 +26,7 @@ public class UserManagerTests
     }
 
     [Fact]
-    public async Task TC02_RegisterUserAsync_ShouldReturnUserId()
+    public async Task UT02_RegisterUserAsync_ShouldReturnUserId()
     {
         var mockRepo = new Mock<IUserRepository>();
         string username = "newuser";
@@ -42,5 +42,34 @@ public class UserManagerTests
         var result = await manager.RegisterUserAsync(username, email, password);
 
         Assert.Equal(expectedUserId, result);
+    }
+
+    [Fact]
+    public async Task UT03_ValidateUserAsync_ShouldThrowArgumentNullException_WhenUsernameOrPasswordIsNull()
+    {
+        var mockRepo = new Mock<IUserRepository>();
+        var manager = new UserManager(mockRepo.Object);
+
+        await Assert.ThrowsAsync<ArgumentNullException>(async () =>
+            await manager.ValidateUserAsync(null, "password"));
+
+        await Assert.ThrowsAsync<ArgumentNullException>(async () =>
+            await manager.ValidateUserAsync("username", null));
+    }
+
+    [Fact]
+    public async Task UT04_RegisterUserAsync_ShouldThrowArgumentNullException_WhenUsernameOrEmailOrPasswordIsNull()
+    {
+        var mockRepo = new Mock<IUserRepository>();
+        var manager = new UserManager(mockRepo.Object);
+
+        await Assert.ThrowsAsync<ArgumentNullException>(async () =>
+            await manager.RegisterUserAsync(null, "email@example.com", "password"));
+
+        await Assert.ThrowsAsync<ArgumentNullException>(async () =>
+            await manager.RegisterUserAsync("username", null, "password"));
+
+        await Assert.ThrowsAsync<ArgumentNullException>(async () =>
+            await manager.RegisterUserAsync("username", "email@example.com", null));
     }
 }

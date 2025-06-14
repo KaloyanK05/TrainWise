@@ -23,15 +23,5 @@ namespace Models
             ExerciseId = exerciseId;
             Sets = sets;
         }
-
-        public void SetScheduleId(long scheduleId)
-        {
-            ScheduleId = scheduleId;
-        }
-
-        public void UpdateSets(int newSetCount)
-        {
-            Sets = newSetCount;
-        }
     }
 }

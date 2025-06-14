@@ -23,8 +23,17 @@ namespace Managers
             exerciseList.Add(exercise);
         }
 
-        public async Task<(bool Success, string? ErrorMessage)> CreateExerciseAsync(string name, string description, long userId, List<long> muscleIds)
+        public async Task<(bool Success, string? ErrorMessage)> CreateExerciseAsync(string? name, string? description, long userId, List<long>? muscleIds)
         {
+            if (string.IsNullOrWhiteSpace(name))
+                return (false, "Exercise name cannot be null or empty.");
+
+            if (string.IsNullOrWhiteSpace(description))
+                return (false, "Exercise description cannot be null or empty.");
+
+            if (muscleIds == null || muscleIds.Count == 0)
+                return (false, "At least one muscle must be selected.");
+
             try
             {
                 return await _exerciseRepository.CreateExerciseAsync(name, description, userId, muscleIds);

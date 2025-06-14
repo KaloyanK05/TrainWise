@@ -28,6 +28,9 @@ namespace Managers
 
         public async Task<long> CreateScheduleWithExercisesAsync(Schedule schedule, List<ScheduleExercise> scheduleExercises)
         {
+            if (schedule == null) throw new ArgumentNullException(nameof(schedule));
+            if (scheduleExercises == null) throw new ArgumentNullException(nameof(scheduleExercises));
+
             return await _scheduleRepository.CreateScheduleWithExercisesAsync(schedule, scheduleExercises);
         }
     }
