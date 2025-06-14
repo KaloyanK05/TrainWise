@@ -1,96 +1,81 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
-using TrainWise.Helpers;
 using Microsoft.Data.SqlClient;
 using RepositoryInterfaces;
+using TrainWise.Helpers;
 
 namespace MSSQL
 {
     public class UserRepository : IUserRepository
     {
-        private readonly SqlConnection _dbConnection;
+        private readonly string _connectionString;
 
-        public UserRepository(SqlConnection dbConnection)
+        public UserRepository(string connectionString)
         {
-            _dbConnection = dbConnection;
+            _connectionString = connectionString ?? throw new ArgumentNullException(nameof(connectionString));
         }
 
         public async Task<(long userId, bool passwordValid)> ValidateUserAsync(string username, string password)
         {
-            if (_dbConnection.State != System.Data.ConnectionState.Open)
-            {
-                await _dbConnection.OpenAsync();
-            }
+            await using var connection = new SqlConnection(_connectionString);
+            await connection.OpenAsync();
 
             string query = "SELECT id, password_hash FROM Users WHERE username = @Username";
 
-            using (SqlCommand cmd = new SqlCommand(query, _dbConnection))
+            await using var cmd = new SqlCommand(query, connection);
+            cmd.Parameters.AddWithValue("@Username", username);
+
+            await using var reader = await cmd.ExecuteReaderAsync();
+
+            if (await reader.ReadAsync())
             {
-                cmd.Parameters.AddWithValue("@Username", username);
+                long userId = reader.GetInt64(0);
+                string storedPasswordHash = reader.GetString(1);
 
-                using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
-                {
-                    if (await reader.ReadAsync())
-                    {
-                        long userId = reader.GetInt64(0);
-                        string storedPasswordHash = reader.GetString(1);
-
-                        bool passwordValid = PasswordHelper.VerifyPassword(password, storedPasswordHash);
-                        return (userId, passwordValid);
-                    }
-                }
+                bool passwordValid = PasswordHelper.VerifyPassword(password, storedPasswordHash);
+                return (userId, passwordValid);
             }
 
-            return (0, false);  
+            return (0, false);
         }
 
-        public async Task<long?> RegisterUserAsync(string ?username, string ?email, string ?password)
+        public async Task<long?> RegisterUserAsync(string? username, string? email, string? password)
         {
             if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(email) || string.IsNullOrEmpty(password))
                 return null;
 
-            try
+            await using var connection = new SqlConnection(_connectionString);
+            await connection.OpenAsync();
+
+            // Check if the user already exists
+            string checkQuery = "SELECT COUNT(*) FROM Users WHERE username = @Username OR email = @Email";
+
+            await using (var cmd = new SqlCommand(checkQuery, connection))
             {
-                if (_dbConnection.State != System.Data.ConnectionState.Open)
-                    await _dbConnection.OpenAsync();
+                cmd.Parameters.AddWithValue("@Username", username);
+                cmd.Parameters.AddWithValue("@Email", email);
 
-                // Check if the user already exists
-                string checkQuery = "SELECT COUNT(*) FROM Users WHERE username = @Username OR email = @Email";
-                using (var cmd = new SqlCommand(checkQuery, _dbConnection))
-                {
-                    cmd.Parameters.AddWithValue("@Username", username);
-                    cmd.Parameters.AddWithValue("@Email", email);
-
-                    int existingCount = (int)await cmd.ExecuteScalarAsync();
-                    if (existingCount > 0)
-                        return null; // User already exists
-                }
-
-                // Hash password
-                string hashedPassword = PasswordHelper.HashPassword(password);
-
-                // Insert user and return the ID
-                string insertQuery = @"
-                    INSERT INTO Users (username, email, password_hash, created_at)
-                    OUTPUT INSERTED.id
-                    VALUES (@Username, @Email, @Password, GETDATE())";
-
-                using (var insertCmd = new SqlCommand(insertQuery, _dbConnection))
-                {
-                    insertCmd.Parameters.AddWithValue("@Username", username);
-                    insertCmd.Parameters.AddWithValue("@Email", email);
-                    insertCmd.Parameters.AddWithValue("@Password", hashedPassword);
-
-                    return (long)await insertCmd.ExecuteScalarAsync(); // This retrieves the inserted ID
-                }
+                int existingCount = (int)(await cmd.ExecuteScalarAsync() ?? 0);
+                if (existingCount > 0)
+                    return null; // User already exists
             }
-            catch (Exception ex)
-            {
-                return null;
-            }
+
+            string hashedPassword = PasswordHelper.HashPassword(password);
+
+            // Insert user and return the ID
+            string insertQuery = @"
+                INSERT INTO Users (username, email, password_hash, created_at)
+                OUTPUT INSERTED.id
+                VALUES (@Username, @Email, @Password, GETDATE())";
+
+            await using var insertCmd = new SqlCommand(insertQuery, connection);
+            insertCmd.Parameters.AddWithValue("@Username", username);
+            insertCmd.Parameters.AddWithValue("@Email", email);
+            insertCmd.Parameters.AddWithValue("@Password", hashedPassword);
+
+            var insertedIdObj = await insertCmd.ExecuteScalarAsync();
+
+            return insertedIdObj is not null ? (long)insertedIdObj : null;
         }
     }
 }

@@ -28,7 +28,7 @@ builder.Services.AddScoped<WorkoutLogsManager>();
 builder.Services.AddScoped<ScheduleExerciseManager>();
 
 
-builder.Services.AddScoped<SqlConnection>(provider =>
+builder.Services.AddScoped<string>(provider =>
 {
     var configuration = provider.GetRequiredService<IConfiguration>();
     var connectionString = configuration.GetConnectionString("DefaultConnection");
@@ -36,7 +36,7 @@ builder.Services.AddScoped<SqlConnection>(provider =>
     if (string.IsNullOrEmpty(connectionString))
         throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 
-    return new SqlConnection(connectionString);
+    return connectionString;
 });
 
 // Add session services

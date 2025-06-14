@@ -22,10 +22,5 @@
             UserId = userId;
             Muscles = new List<Muscle>();  
         }
-
-        public void AddMuscle(Muscle muscle)
-        {
-            Muscles.Add(muscle);
-        }
     }
 }

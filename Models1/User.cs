@@ -1,4 +1,6 @@
-﻿namespace TrainWise.Models
+﻿using Models;
+
+namespace TrainWise.Models
 {
     public class User
     {
@@ -11,6 +13,7 @@
         public string PasswordHash { get; private set; }
 
         public DateTime CreatedAt { get; private set; }
+        public List<Schedule> Schedules { get; set; }
 
         public User()
         {

@@ -8,6 +8,7 @@ namespace Models
         public long ScheduleId { get; set; }
         public long ExerciseId { get; set; }
         public int Sets { get; set; }
+        public List<WorkoutLog> WorkoutLogs { get; set; }
 
         public ScheduleExercise() { }
 

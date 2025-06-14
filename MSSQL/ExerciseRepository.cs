@@ -1,36 +1,34 @@
 ﻿using Microsoft.Data.SqlClient;
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Data;
+using System.Linq;
+using System.Threading.Tasks;
 using TrainWise.Models;
-using System.Data.Common;
 using RepositoryInterfaces;
 
 namespace MSSQL
 {
     public class ExerciseRepository : IExerciseRepository
     {
-        private readonly SqlConnection _dbConnection;
+        private readonly string _connectionString;
 
-        public ExerciseRepository(SqlConnection dbConnection)
+        public ExerciseRepository(string connectionString)
         {
-            _dbConnection = dbConnection;
+            _connectionString = connectionString;
         }
-
 
         public async Task<(bool Success, string? ErrorMessage)> CreateExerciseAsync(string name, string description, long userId, List<long> muscleIds)
         {
-            await _dbConnection.OpenAsync();
+            using var connection = new SqlConnection(_connectionString);
+            await connection.OpenAsync();
 
             var checkQuery = @"
                 SELECT COUNT(*) 
                 FROM Exercises 
-                WHERE name = @Name OR description = @Description AND user_id = @UserId";
+                WHERE (name = @Name OR description = @Description) AND user_id = @UserId";
 
-            using (var checkCmd = new SqlCommand(checkQuery, _dbConnection))
+            using (var checkCmd = new SqlCommand(checkQuery, connection))
             {
                 checkCmd.Parameters.AddWithValue("@Name", name);
                 checkCmd.Parameters.AddWithValue("@Description", description);
@@ -50,7 +48,7 @@ namespace MSSQL
 
             long exerciseId;
 
-            using (var insertCmd = new SqlCommand(insertQuery, _dbConnection))
+            using (var insertCmd = new SqlCommand(insertQuery, connection))
             {
                 insertCmd.Parameters.AddWithValue("@UserId", userId);
                 insertCmd.Parameters.AddWithValue("@Name", name);
@@ -62,7 +60,7 @@ namespace MSSQL
             var insertMuscleQuery = "INSERT INTO Exercise_Muscles (exercise_id, muscle_id) VALUES (@ExerciseId, @MuscleId)";
             foreach (var muscleId in muscleIds)
             {
-                using var muscleCmd = new SqlCommand(insertMuscleQuery, _dbConnection);
+                using var muscleCmd = new SqlCommand(insertMuscleQuery, connection);
                 muscleCmd.Parameters.AddWithValue("@ExerciseId", exerciseId);
                 muscleCmd.Parameters.AddWithValue("@MuscleId", muscleId);
                 await muscleCmd.ExecuteNonQueryAsync();
@@ -75,12 +73,10 @@ namespace MSSQL
         {
             var exercisesDictionary = new Dictionary<long, Exercise>();
 
-            try
-            {
-                if (_dbConnection.State != ConnectionState.Open)
-                    await _dbConnection.OpenAsync();
+            using var connection = new SqlConnection(_connectionString);
+            await connection.OpenAsync();
 
-                var sqlBuilder = new System.Text.StringBuilder(@"
+            var sqlBuilder = new System.Text.StringBuilder(@"
 SELECT
     e.id              AS ExerciseId,
     e.user_id         AS UserId,
@@ -93,73 +89,62 @@ FROM dbo.Exercises e
 LEFT JOIN dbo.Exercise_Muscles em ON e.id = em.exercise_id
 LEFT JOIN dbo.Muscles m ON em.muscle_id = m.id");
 
-                var parameters = new List<SqlParameter>();
+            var parameters = new List<SqlParameter>();
 
-                if (!string.IsNullOrWhiteSpace(searchTerm))
+            if (!string.IsNullOrWhiteSpace(searchTerm))
+            {
+                sqlBuilder.Append(" WHERE (LOWER(e.name) LIKE @searchTerm OR LOWER(e.description) LIKE @searchTerm)");
+                parameters.Add(new SqlParameter("@searchTerm", $"%{searchTerm.ToLower()}%"));
+            }
+
+            sqlBuilder.Append(" ORDER BY e.name, m.name;");
+            string finalQuery = sqlBuilder.ToString();
+
+            using var cmd = new SqlCommand(finalQuery, connection);
+            if (parameters.Count > 0)
+                cmd.Parameters.AddRange(parameters.ToArray());
+
+            using var reader = await cmd.ExecuteReaderAsync();
+            while (await reader.ReadAsync())
+            {
+                long exerciseId = reader.GetInt64(reader.GetOrdinal("ExerciseId"));
+
+                if (!exercisesDictionary.TryGetValue(exerciseId, out Exercise exercise))
                 {
-                    sqlBuilder.Append(" WHERE (LOWER(e.name) LIKE @searchTerm OR LOWER(e.description) LIKE @searchTerm)");
-                    parameters.Add(new SqlParameter("@searchTerm", $"%{searchTerm.ToLower()}%"));
+                    var userId = reader.IsDBNull(reader.GetOrdinal("UserId")) ? (long?)null : reader.GetInt64(reader.GetOrdinal("UserId"));
+                    var name = reader.GetString(reader.GetOrdinal("ExerciseName"));
+                    var description = reader.GetString(reader.GetOrdinal("ExerciseDescription"));
+                    var isPrecoded = reader.GetBoolean(reader.GetOrdinal("IsPrecoded"));
+
+                    exercise = new Exercise(name, description, isPrecoded, userId)
+                    {
+                        Id = exerciseId
+                    };
+
+                    exercisesDictionary[exerciseId] = exercise;
                 }
 
-                sqlBuilder.Append(" ORDER BY e.name, m.name;");
-                string finalQuery = sqlBuilder.ToString();
-
-                using var cmd = new SqlCommand(finalQuery, _dbConnection);
-                if (parameters.Count > 0)
-                    cmd.Parameters.AddRange(parameters.ToArray());
-
-                using var reader = await cmd.ExecuteReaderAsync();
-                while (await reader.ReadAsync())
+                if (!reader.IsDBNull(reader.GetOrdinal("MuscleId")))
                 {
-                    long exerciseId = reader.GetInt64(reader.GetOrdinal("ExerciseId"));
+                    var muscleId = reader.GetInt64(reader.GetOrdinal("MuscleId"));
+                    var muscleName = reader.IsDBNull(reader.GetOrdinal("MuscleName")) ? "Unnamed Muscle" : reader.GetString(reader.GetOrdinal("MuscleName"));
 
-                    if (!exercisesDictionary.TryGetValue(exerciseId, out Exercise exercise))
+                    var muscle = new Muscle(muscleId, muscleName);
+
+                    if (!exercise.Muscles.Any(m => m.Id == muscle.Id))
                     {
-                        var userId = reader.IsDBNull(reader.GetOrdinal("UserId")) ? (long?)null : reader.GetInt64(reader.GetOrdinal("UserId"));
-                        var name = reader.GetString(reader.GetOrdinal("ExerciseName"));
-                        var description = reader.GetString(reader.GetOrdinal("ExerciseDescription"));
-                        var isPrecoded = reader.GetBoolean(reader.GetOrdinal("IsPrecoded"));
-
-                        exercise = new Exercise(name, description, isPrecoded, userId)
-                        {
-                            Id = exerciseId
-                        };
-
-                        exercisesDictionary[exerciseId] = exercise;
-                    }
-
-                    if (!reader.IsDBNull(reader.GetOrdinal("MuscleId")))
-                    {
-                        var muscleId = reader.GetInt64(reader.GetOrdinal("MuscleId"));
-                        var muscleName = reader.IsDBNull(reader.GetOrdinal("MuscleName")) ? "Unnamed Muscle" : reader.GetString(reader.GetOrdinal("MuscleName"));
-
-                        var muscle = new Muscle(muscleId, muscleName);
-
-                        if (!exercise.Muscles.Any(m => m.Id == muscle.Id))
-                        {
-                            exercise.AddMuscle(muscle);
-                        }
+                        exercise.Muscles.Add(muscle);
                     }
                 }
+            }
 
-                return exercisesDictionary.Values.ToList();
-            }
-            catch
-            {
-                throw;
-            }
-            finally
-            {
-                if (_dbConnection.State == ConnectionState.Open)
-                    await _dbConnection.CloseAsync();
-            }
+            return exercisesDictionary.Values.ToList();
         }
-
 
         public async Task<Exercise?> GetExerciseByIdAsync(long exerciseId)
         {
-            if (_dbConnection.State != ConnectionState.Open)
-                await _dbConnection.OpenAsync();
+            using var connection = new SqlConnection(_connectionString);
+            await connection.OpenAsync();
 
             Exercise? exercise = null;
 
@@ -177,7 +162,7 @@ LEFT JOIN dbo.Exercise_Muscles em ON e.Id = em.exercise_id
 LEFT JOIN dbo.Muscles m ON em.muscle_id = m.Id
 WHERE e.Id = @Id";
 
-            using var command = new SqlCommand(sql, _dbConnection);
+            using var command = new SqlCommand(sql, connection);
             command.Parameters.AddWithValue("@Id", exerciseId);
 
             using var reader = await command.ExecuteReaderAsync();
