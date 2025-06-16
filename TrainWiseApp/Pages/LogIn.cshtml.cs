@@ -71,13 +71,13 @@ namespace TrainWise.Pages
             }
             catch (SqlException ex)
             {
-                _logger.LogError(ex, "Database error during login for user {Username}", Username);
+                _logger.LogError(ex, AppConstants.Logs.LoginDatabaseError, Username);
                 ErrorMessage = AppConstants.Messages.LoginDatabaseError;
                 return Page();
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Unexpected error during login for user {Username}", Username);
+                _logger.LogError(ex, AppConstants.Logs.LoginUnexpectedError, Username);
                 ErrorMessage = AppConstants.Messages.LoginUnexpectedError;
                 return Page();
             }

@@ -86,7 +86,7 @@ namespace TrainWise.Pages
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error creating schedule.");
+                _logger.LogError(ex, AppConstants.Logs.ScheduleCreationError);
                 ErrorMessage = AppConstants.Messages.CreateScheduleError;
                 await OnGetAsync();
                 return RedirectToPage();

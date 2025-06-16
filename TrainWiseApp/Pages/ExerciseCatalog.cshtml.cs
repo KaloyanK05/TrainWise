@@ -58,7 +58,7 @@ namespace TrainWise.Pages.Shared
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to load exercises.");
+                _logger.LogError(ex, AppConstants.Logs.ExerciseLoadError);
                 ErrorMessage = AppConstants.Messages.LoadExercisesError;
             }
         }

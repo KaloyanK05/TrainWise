@@ -26,6 +26,14 @@ namespace TrainWise.Helpers
             public const string SignupFailed = "Username or Email already exists, or registration failed.";
         }
 
+        public static class Logs
+        {
+            public const string ScheduleCreationError = "Error creating schedule.";
+            public const string ExerciseLoadError = "Failed to load exercises.";
+            public const string LoginDatabaseError = "Database error during login for user {Username}";
+            public const string LoginUnexpectedError = "Unexpected error during login for user {Username}";
+        }
+
         public static class Pages
         {
             public const string CreateExercise = "CreateExercise";
