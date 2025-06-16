@@ -1,15 +1,10 @@
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using MSSQL;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using TrainWise.Models;
-using TrainWise.Pages.Shared;
 using TrainWise.Helpers;
-using Models;
+using TrainWise.Models;
 using Interfaces;
+using Models;
 
 namespace TrainWise.Pages
 {
@@ -22,13 +17,11 @@ namespace TrainWise.Pages
         private readonly IExerciseMuscleManager _exerciseMuscleManager;
         private readonly IExerciseManager _exerciseManager;
 
-
-        public List<Exercise> ScheduleExercises { get; private set; } = new List<Exercise>();
+        public List<Exercise> ScheduleExercises { get; private set; } = new();
         [BindProperty(SupportsGet = true)]
         public Schedule Schedule { get; set; }
-        public List<ScheduleExercise> SavedExercises { get; set; } = new List<ScheduleExercise>();
-
-        public List<Exercise> Exercises { get; private set; } = new List<Exercise>();
+        public List<ScheduleExercise> SavedExercises { get; set; } = new();
+        public List<Exercise> Exercises { get; private set; } = new();
         public List<Muscle> Muscles { get; set; }
         public string ErrorMessage { get; private set; }
 
@@ -50,62 +43,20 @@ namespace TrainWise.Pages
             _exerciseManager = exerciseManager;
         }
 
-        // Napravi OnPost ili OnGet za da vzimash uprajnenieto sled kato go selectirash
         public async Task OnGetAsync()
         {
-            try
+            if (User.Identity.IsAuthenticated)
             {
-                Muscles = await _muscleManager.GetAllMusclesAsync();
-
-                if (MuscleId.HasValue)
+                var userIdClaim = User.FindFirst(AppConstants.UserIdClaimType);
+                if (userIdClaim != null && long.TryParse(userIdClaim.Value, out long parsedId))
                 {
-                    Exercises = await _exerciseMuscleManager.GetExercisesByMuscleIdAsync(MuscleId.Value, SearchTerm);
+                    // Store userId somewhere if needed
                 }
-                else
-                {
-                    Exercises = await _exerciseManager.GetExercisesWithMusclesAsync(SearchTerm);
-                }
-                ScheduleExercises = HttpContext.Session.Get<List<Exercise>>("ScheduleExercises") ?? new List<Exercise>();
-
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Failed to load exercises.");
-                ErrorMessage = "An error occurred while loading exercises.";
-            }
-        }
-
-        public async Task<IActionResult> OnPostAddExerciseAsync(long exerciseId)
-        {
-            List<Exercise> exercises = HttpContext.Session.Get<List<Exercise>>("ScheduleExercises") ?? new List<Exercise>();
-            List<ScheduleExercise> scheduleExercises = HttpContext.Session.Get<List<ScheduleExercise>>("SavedScheduleExercises") ?? new List<ScheduleExercise>();
-
-            Exercise exercise = await _exerciseManager.GetExerciseByIdAsync(exerciseId);
-
-            if (exercise != null && !exercises.Any(e => e.Id == exerciseId))
-            {
-                exercises.Add(exercise);
-
-                var scheduleExercise = new ScheduleExercise
-                {
-                    ScheduleId = 1,
-                    ExerciseId = exercise.Id,
-                    Sets = this.Sets
-                };
-
-                scheduleExercises.Add(scheduleExercise);
-
-                HttpContext.Session.Set("ScheduleExercises", exercises);
-                HttpContext.Session.Set("SavedScheduleExercises", scheduleExercises);
             }
 
-            ScheduleExercises = exercises;
-            SavedExercises = scheduleExercises;
+            Muscles = await _muscleManager.GetAllMusclesAsync();
+        }  
 
-            await OnGetAsync();
-
-            return Page();
-        }
 
         public async Task<IActionResult> OnPostCreateScheduleAsync()
         {
@@ -116,30 +67,30 @@ namespace TrainWise.Pages
                 Schedule.UserId = userId;
                 Schedule.CreatedAt = DateTime.UtcNow;
 
-                var savedScheduleExercises = HttpContext.Session.Get<List<ScheduleExercise>>("SavedScheduleExercises") ?? new List<ScheduleExercise>();
+                var savedScheduleExercises = HttpContext.Session.Get<List<ScheduleExercise>>(AppConstants.SessionKeys.SavedScheduleExercises)
+                                              ?? new List<ScheduleExercise>();
 
                 if (!savedScheduleExercises.Any())
                 {
-                    ModelState.AddModelError(string.Empty, "Please add at least one exercise before creating a schedule.");
+                    ModelState.AddModelError(string.Empty, AppConstants.Messages.NoExercisesSelected);
                     await OnGetAsync();
                     return Page();
                 }
 
                 long newScheduleId = await _scheduleManager.CreateScheduleWithExercisesAsync(Schedule, savedScheduleExercises);
 
-                HttpContext.Session.Remove("ScheduleExercises");
-                HttpContext.Session.Remove("SavedScheduleExercises");
+                HttpContext.Session.Remove(AppConstants.SessionKeys.ScheduleExercises);
+                HttpContext.Session.Remove(AppConstants.SessionKeys.SavedScheduleExercises);
 
                 return Page();
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating schedule.");
-                ErrorMessage = "An error occurred while creating the schedule.";
+                ErrorMessage = AppConstants.Messages.CreateScheduleError;
                 await OnGetAsync();
                 return RedirectToPage();
             }
         }
     }
-
 }

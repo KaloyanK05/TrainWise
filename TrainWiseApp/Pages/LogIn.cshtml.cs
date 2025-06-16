@@ -35,7 +35,7 @@ namespace TrainWise.Pages
         {
             if (User.Identity != null && User.Identity.IsAuthenticated)
             {
-                return RedirectToPage("/Home");
+                return RedirectToPage(AppConstants.Pages.Home);
             }
 
             return Page();
@@ -54,32 +54,31 @@ namespace TrainWise.Pages
 
                 if (!passwordValid || userId == 0)
                 {
-                    ErrorMessage = "Invalid username or password.";
+                    ErrorMessage = AppConstants.Messages.InvalidLogin;
                     return Page();
                 }
 
                 var claims = new List<Claim>
             {
                 new Claim(ClaimTypes.Name, Username),
-                new Claim("UserId", userId.ToString())
+                new Claim(AppConstants.UserIdClaimType, userId.ToString())
             };
 
-                var claimsIdentity = new ClaimsIdentity(claims, "MyCookieAuth");
+                var claimsIdentity = new ClaimsIdentity(claims, AppConstants.Auth.CookieScheme);
 
-                await HttpContext.SignInAsync("MyCookieAuth", new ClaimsPrincipal(claimsIdentity));
-
-                return RedirectToPage("/Home");
+                await HttpContext.SignInAsync(AppConstants.Auth.CookieScheme, new ClaimsPrincipal(claimsIdentity));
+                return RedirectToPage(AppConstants.Pages.Home); 
             }
             catch (SqlException ex)
             {
                 _logger.LogError(ex, "Database error during login for user {Username}", Username);
-                ErrorMessage = "An error occurred during login. Please try again later.";
+                ErrorMessage = AppConstants.Messages.LoginDatabaseError;
                 return Page();
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Unexpected error during login for user {Username}", Username);
-                ErrorMessage = "An unexpected error occurred. Please try again later.";
+                ErrorMessage = AppConstants.Messages.LoginUnexpectedError;
                 return Page();
             }
         }

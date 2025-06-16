@@ -3,8 +3,6 @@ using Managers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.Data.SqlClient;
-using MSSQL;
 using TrainWise.Helpers;
 using TrainWise.Models;
 
@@ -30,18 +28,19 @@ namespace TrainWise.Pages
 
         public string ErrorMessage { get; set; }
 
+        public List<Muscle> AllMuscles { get; set; } = new List<Muscle>();
+
         public CreateExerciseModel(IExerciseManager exerciseManager, IMuscleManager muscleManager)
         {
             _exerciseManager = exerciseManager;
             _muscleManager = muscleManager;
         }
-        public List<Muscle> AllMuscles { get; set; } = new List<Muscle>();
 
         public async Task OnGetAsync()
         {
             if (User.Identity.IsAuthenticated)
             {
-                var userIdClaim = User.FindFirst("UserId");
+                var userIdClaim = User.FindFirst(AppConstants.UserIdClaimType);
                 if (userIdClaim != null && long.TryParse(userIdClaim.Value, out long parsedId))
                 {
                     UserId = parsedId;
@@ -55,14 +54,14 @@ namespace TrainWise.Pages
         {
             if (!User.Identity.IsAuthenticated)
             {
-                ErrorMessage = "User is not authenticated.";
+                ErrorMessage = AppConstants.Messages.AuthError;
                 return Page();
             }
 
-            var userIdClaim = User.FindFirst("UserId");
+            var userIdClaim = User.FindFirst(AppConstants.UserIdClaimType);
             if (userIdClaim == null || !long.TryParse(userIdClaim.Value, out long userId))
             {
-                ErrorMessage = "User ID not found or invalid.";
+                ErrorMessage = AppConstants.Messages.UserIdErrorMessage;
                 return Page();
             }
 
@@ -74,11 +73,11 @@ namespace TrainWise.Pages
 
             if (!success)
             {
-                ErrorMessage = error ?? "An error occurred while creating the exercise.";
+                ErrorMessage = error ?? AppConstants.Messages.CreateExerciseError;
                 return Page();
             }
 
-            return RedirectToPage("CreateExercise");
+            return RedirectToPage(AppConstants.Pages.CreateExercise);
         }
     }
 }

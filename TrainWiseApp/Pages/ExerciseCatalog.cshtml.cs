@@ -9,6 +9,7 @@ using Microsoft.Extensions.Logging;
 using MSSQL;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using TrainWise.Helpers;
 using TrainWise.Models;
 
 namespace TrainWise.Pages.Shared
@@ -58,7 +59,7 @@ namespace TrainWise.Pages.Shared
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to load exercises.");
-                ErrorMessage = "An error occurred while loading exercises.";
+                ErrorMessage = AppConstants.Messages.LoadExercisesError;
             }
         }
 
