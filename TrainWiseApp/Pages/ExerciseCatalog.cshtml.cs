@@ -58,8 +58,8 @@ namespace TrainWise.Pages.Shared
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, AppConstants.Logs.ExerciseLoadError);
-                ErrorMessage = AppConstants.Messages.LoadExercisesError;
+                _logger.LogError(ex, AppMessages.Logs["ExerciseLoadError"]);
+                ErrorMessage = AppMessages.Messages["LoadExercisesError"];
             }
         }
 

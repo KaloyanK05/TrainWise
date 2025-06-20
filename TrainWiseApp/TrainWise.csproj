@@ -11,6 +11,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <_ContentIncludedByDefault Remove="ErrorMessages.json" />
     <_ContentIncludedByDefault Remove="wwwroot\js\createschedule.js" />
   </ItemGroup>
 

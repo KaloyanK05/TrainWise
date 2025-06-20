@@ -40,7 +40,7 @@ namespace TrainWise.Pages
         {
             if (User.Identity.IsAuthenticated)
             {
-                var userIdClaim = User.FindFirst(AppConstants.UserIdClaimType);
+                var userIdClaim = User.FindFirst(AppMessages.UserIdClaimType);
                 if (userIdClaim != null && long.TryParse(userIdClaim.Value, out long parsedId))
                 {
                     UserId = parsedId;
@@ -54,14 +54,14 @@ namespace TrainWise.Pages
         {
             if (!User.Identity.IsAuthenticated)
             {
-                ErrorMessage = AppConstants.Messages.AuthError;
+                ErrorMessage = AppMessages.Messages["AuthError"];
                 return Page();
             }
 
-            var userIdClaim = User.FindFirst(AppConstants.UserIdClaimType);
+            var userIdClaim = User.FindFirst(AppMessages.UserIdClaimType);
             if (userIdClaim == null || !long.TryParse(userIdClaim.Value, out long userId))
             {
-                ErrorMessage = AppConstants.Messages.UserIdErrorMessage;
+                ErrorMessage = AppMessages.Messages["UserIdErrorMessage"];
                 return Page();
             }
 
@@ -73,11 +73,11 @@ namespace TrainWise.Pages
 
             if (!success)
             {
-                ErrorMessage = error ?? AppConstants.Messages.CreateExerciseError;
+                ErrorMessage = error ?? AppMessages.Messages["CreateExerciseError"];
                 return Page();
             }
 
-            return RedirectToPage(AppConstants.Pages.CreateExercise);
+            return RedirectToPage(AppConstants.Pages["CreateExercise"]);
         }
     }
 }

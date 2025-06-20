@@ -1,0 +1,22 @@
+{
+  "Messages": {
+    "AuthError": "User is not authenticated.",
+    "UserIdErrorMessage": "User ID not found or invalid.",
+    "InvalidUserId": "User ID not found or invalid.",
+    "CreateExerciseError": "An error occurred while creating the exercise.",
+    "CreateScheduleError": "An error occurred while creating the schedule.",
+    "NoExercisesSelected": "Please add at least one exercise before creating a schedule.",
+    "LoadExercisesError": "An error occurred while loading exercises.",
+    "InvalidLogin": "Invalid username or password.",
+    "LoginDatabaseError": "An error occurred during login. Please try again later.",
+    "LoginUnexpectedError": "An unexpected error occurred. Please try again later.",
+    "PasswordsDoNotMatch": "Passwords do not match.",
+    "SignupFailed": "Username or Email already exists, or registration failed."
+  },
+  "Logs": {
+    "ScheduleCreationError": "Error creating schedule.",
+    "ExerciseLoadError": "Failed to load exercises.",
+    "LoginDatabaseError": "Database error during login for user {Username}",
+    "LoginUnexpectedError": "Unexpected error during login for user {Username}"
+  }
+}

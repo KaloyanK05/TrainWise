@@ -12,8 +12,8 @@ namespace TrainWise.Pages
     {
         public async Task<IActionResult> OnGetAsync()
         {
-            await HttpContext.SignOutAsync(AppConstants.Auth.CookieScheme);
-            return RedirectToPage(AppConstants.Pages.Login);
+            await HttpContext.SignOutAsync(AppConstants.Auth["CookieScheme"]);
+            return RedirectToPage(AppConstants.Pages["Login"]);
         }
     }
 }

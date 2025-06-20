@@ -35,7 +35,7 @@ namespace TrainWise.Pages
         {
             if (User.Identity != null && User.Identity.IsAuthenticated)
             {
-                return RedirectToPage(AppConstants.Pages.Home);
+                return RedirectToPage(AppConstants.Pages["Home"]);
             }
 
             return Page();
@@ -54,31 +54,31 @@ namespace TrainWise.Pages
 
                 if (!passwordValid || userId == 0)
                 {
-                    ErrorMessage = AppConstants.Messages.InvalidLogin;
+                    ErrorMessage = AppMessages.Messages["InvalidLogin"];
                     return Page();
                 }
 
                 var claims = new List<Claim>
             {
                 new Claim(ClaimTypes.Name, Username),
-                new Claim(AppConstants.UserIdClaimType, userId.ToString())
+                new Claim(AppMessages.UserIdClaimType, userId.ToString())
             };
 
-                var claimsIdentity = new ClaimsIdentity(claims, AppConstants.Auth.CookieScheme);
+                var claimsIdentity = new ClaimsIdentity(claims, AppConstants.Auth["CookieScheme"]);
 
-                await HttpContext.SignInAsync(AppConstants.Auth.CookieScheme, new ClaimsPrincipal(claimsIdentity));
-                return RedirectToPage(AppConstants.Pages.Home); 
+                await HttpContext.SignInAsync(AppConstants.Auth["CookieScheme"], new ClaimsPrincipal(claimsIdentity));
+                return RedirectToPage(AppConstants.Pages["Home"]);
             }
             catch (SqlException ex)
             {
-                _logger.LogError(ex, AppConstants.Logs.LoginDatabaseError, Username);
-                ErrorMessage = AppConstants.Messages.LoginDatabaseError;
+                _logger.LogError(ex, AppMessages.Logs["LoginDatabaseError"], Username);
+                ErrorMessage = AppMessages.Messages["LoginDatabaseError"];
                 return Page();
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, AppConstants.Logs.LoginUnexpectedError, Username);
-                ErrorMessage = AppConstants.Messages.LoginUnexpectedError;
+                _logger.LogError(ex, AppMessages.Logs["LoginUnexpectedError"], Username);
+                ErrorMessage = AppMessages.Messages["LoginUnexpectedError"];
                 return Page();
             }
         }

@@ -49,7 +49,7 @@ namespace TrainWise.Pages
 
             if (Password != ConfirmPassword)
             {
-                ErrorMessage = AppConstants.Messages.PasswordsDoNotMatch;
+                ErrorMessage = AppMessages.Messages["PasswordsDoNotMatch"];
                 return Page();
             }
 
@@ -57,7 +57,7 @@ namespace TrainWise.Pages
 
             if (userId == null)
             {
-                ErrorMessage = AppConstants.Messages.SignupFailed;
+                ErrorMessage = AppMessages.Messages["SignupFailed"];
                 return Page();
             }
 
@@ -65,15 +65,15 @@ namespace TrainWise.Pages
             var claims = new List<Claim>
     {
         new Claim(ClaimTypes.Name, Username),
-        new Claim(AppConstants.UserIdClaimType, userId.ToString())
+        new Claim(AppMessages.UserIdClaimType, userId.ToString())
     };
 
-            var identity = new ClaimsIdentity(claims, AppConstants.Auth.CookieScheme);
+            var identity = new ClaimsIdentity(claims, AppConstants.Auth["CookieScheme"]);
             var principal = new ClaimsPrincipal(identity);
 
-            await HttpContext.SignInAsync(AppConstants.Auth.CookieScheme, principal);
+            await HttpContext.SignInAsync(AppConstants.Auth["CookieScheme"], principal);
 
-            return RedirectToPage(AppConstants.Pages.Home);
+            return RedirectToPage(AppConstants.Pages["Home"]);
         }
     }
 }

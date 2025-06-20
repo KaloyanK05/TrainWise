@@ -47,10 +47,10 @@ namespace TrainWise.Pages
         {
             if (User.Identity.IsAuthenticated)
             {
-                var userIdClaim = User.FindFirst(AppConstants.UserIdClaimType);
+                var userIdClaim = User.FindFirst(AppMessages.UserIdClaimType);
                 if (userIdClaim != null && long.TryParse(userIdClaim.Value, out long parsedId))
                 {
-                    // Store userId somewhere if needed
+
                 }
             }
 
@@ -67,27 +67,27 @@ namespace TrainWise.Pages
                 Schedule.UserId = userId;
                 Schedule.CreatedAt = DateTime.UtcNow;
 
-                var savedScheduleExercises = HttpContext.Session.Get<List<ScheduleExercise>>(AppConstants.SessionKeys.SavedScheduleExercises)
+                var savedScheduleExercises = HttpContext.Session.Get<List<ScheduleExercise>>(AppConstants.SessionKeys["SavedScheduleExercises"])
                                               ?? new List<ScheduleExercise>();
 
                 if (!savedScheduleExercises.Any())
                 {
-                    ModelState.AddModelError(string.Empty, AppConstants.Messages.NoExercisesSelected);
+                    ModelState.AddModelError(string.Empty, AppMessages.Messages["NoExercisesSelected"]);
                     await OnGetAsync();
                     return Page();
                 }
 
                 long newScheduleId = await _scheduleManager.CreateScheduleWithExercisesAsync(Schedule, savedScheduleExercises);
 
-                HttpContext.Session.Remove(AppConstants.SessionKeys.ScheduleExercises);
-                HttpContext.Session.Remove(AppConstants.SessionKeys.SavedScheduleExercises);
+                HttpContext.Session.Remove(AppConstants.SessionKeys["ScheduleExercises"]);
+                HttpContext.Session.Remove(AppConstants.SessionKeys["SavedScheduleExercises"]);
 
                 return Page();
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, AppConstants.Logs.ScheduleCreationError);
-                ErrorMessage = AppConstants.Messages.CreateScheduleError;
+                _logger.LogError(ex, AppMessages.Logs["ScheduleCreationError"]);
+                ErrorMessage = AppMessages.Messages["CreateScheduleError"];
                 await OnGetAsync();
                 return RedirectToPage();
             }

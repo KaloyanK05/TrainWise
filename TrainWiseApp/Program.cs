@@ -10,7 +10,18 @@ using RepositoryInterfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// 1. Load configuration JSON files FIRST
+builder.Configuration
+    .AddJsonFile("ErrorMessages.json", optional: false, reloadOnChange: true)
+    .AddJsonFile("AppConstants.json", optional: false, reloadOnChange: true);
+
+// 2. Load static config classes with the loaded configuration
+AppMessages.LoadErrorMessages(builder.Configuration);
+AppConstants.LoadAll(builder.Configuration);
+
+// 3. Register services and repositories
 builder.Services.AddRazorPages();
+
 // --- Repositories ---
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IExerciseRepository, ExerciseRepository>();
@@ -27,7 +38,7 @@ builder.Services.AddScoped<IMuscleManager, MuscleManager>();
 builder.Services.AddScoped<WorkoutLogsManager>();
 builder.Services.AddScoped<ScheduleExerciseManager>();
 
-
+// 4. Register connection string as a scoped string service
 builder.Services.AddScoped<string>(provider =>
 {
     var configuration = provider.GetRequiredService<IConfiguration>();
@@ -39,27 +50,26 @@ builder.Services.AddScoped<string>(provider =>
     return connectionString;
 });
 
-// Add session services
-builder.Services.AddDistributedMemoryCache(); // In-memory cache for session storage
+// 5. Add session services
+builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
 {
-    options.IdleTimeout = TimeSpan.FromMinutes(30); // Session timeout
+    options.IdleTimeout = TimeSpan.FromMinutes(30);
     options.Cookie.HttpOnly = true;
     options.Cookie.IsEssential = true;
 });
 
-// Add Authentication BEFORE Build
-builder.Services.AddAuthentication("MyCookieAuth")
-    .AddCookie("MyCookieAuth", options =>
+// 6. Configure Authentication
+builder.Services.AddAuthentication(AppConstants.Auth["CookieScheme"])
+    .AddCookie(AppConstants.Auth["CookieScheme"], options =>
     {
-        options.LoginPath = "/Login";
+        options.LoginPath = AppConstants.Pages["Login"];
         options.Cookie.Name = "TrainWiseAuthCookie";
     });
 
 var app = builder.Build();
 
-// Configure middleware AFTER Build
-
+// 7. Configure middleware
 if (app.Environment.IsDevelopment())
 {
     app.UseDeveloperExceptionPage();
@@ -75,17 +85,15 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
-// Add Session Middleware BEFORE Authentication and Authorization
+// Session must come before authentication and authorization
 app.UseSession();
 
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.UseEndpoints(endpoints =>
-{
-    endpoints.MapRazorPages();
-    endpoints.MapFallbackToPage("/Login");
-});
+// 8. Map endpoints
+app.MapRazorPages();
+app.MapFallbackToPage(AppConstants.Pages["Login"]);
 
 app.Run();
 

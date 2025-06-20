@@ -1,0 +1,15 @@
+{
+  "Pages": {
+    "CreateExercise": "CreateExercise",
+    "Home": "/Home",
+    "Login": "/Login"
+  },
+  "SessionKeys": {
+    "SavedScheduleExercises": "SavedScheduleExercises",
+    "ScheduleExercises": "ScheduleExercises"
+  },
+  "Auth": {
+    "UserIdClaimType": "UserId",
+    "CookieScheme": "MyCookieAuth"
+  }
+}
